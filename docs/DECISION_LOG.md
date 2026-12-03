@@ -211,6 +211,16 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 
 ---
 
+## 2026-12-03 — Agency self-serve onboarding
+
+| | |
+|--|--|
+| **Context** | Agency Register tab was a stub; partners could only use seed login. |
+| **Decision** | Public `POST /api/auth/register-agency` creates Agency+User in one transaction; `GET/PUT /api/agencies/me` for org edit; agency `GET /api/policies` always SQL-scoped by `agencyId` (no client filter / no agency join on dashboard). |
+| **Why** | Demo needs a complete partner persona path; lean queries keep lists fast. |
+| **Tradeoff** | Open partner signup (demo-only); logged-in agency users only see their own policies in list endpoints. |
+| **Overrides** | Earlier “Public register = user only”. |
+
 ## 2026-12-03 — Complete incomplete demo flows
 
 | | |

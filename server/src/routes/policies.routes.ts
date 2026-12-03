@@ -39,12 +39,15 @@ policiesRouter.get("/", optionalAuth, async (req, res, next) => {
       wantInactive &&
       (req.user?.role === "admin" || req.user?.role === "agency");
 
+    const agencyScoped =
+      req.user?.role === "agency" && req.user.agencyId
+        ? { agencyId: req.user.agencyId }
+        : {};
+
     const policies = await prisma.policy.findMany({
       where: {
         ...(canSeeInactive ? {} : { isActive: true }),
-        ...(req.user?.role === "agency" && wantInactive && req.user.agencyId
-          ? { agencyId: req.user.agencyId }
-          : {}),
+        ...agencyScoped,
         ...(type === "insurance" || type === "government" ? { type } : {}),
         ...(region ? { region: { contains: region, mode: "insensitive" } } : {}),
         ...(tag ? { tags: { has: tag } } : {}),
@@ -57,7 +60,10 @@ policiesRouter.get("/", optionalAuth, async (req, res, next) => {
             }
           : {}),
       },
-      include: { agency: true },
+      // Agency dashboard already knows the org — skip join; catalog still needs it.
+      ...(req.user?.role === "agency"
+        ? {}
+        : { include: { agency: true as const } }),
       orderBy: { updatedAt: "desc" },
     });
 

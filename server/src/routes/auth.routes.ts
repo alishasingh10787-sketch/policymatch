@@ -64,6 +64,56 @@ authRouter.post("/register", async (req, res, next) => {
   }
 });
 
+const registerAgencySchema = registerSchema.extend({
+  agency: z.object({
+    name: z.string().trim().min(1).max(200),
+    type: z.enum(["insurer", "facilitator", "department"]),
+    description: z.string().trim().min(1),
+    contactEmail: z.string().trim().email().max(255),
+  }),
+});
+
+authRouter.post("/register-agency", async (req, res, next) => {
+  try {
+    const body = registerAgencySchema.parse(req.body);
+    const passwordHash = await hashPassword(body.password);
+    const email = body.email.toLowerCase();
+
+    const user = await prisma.$transaction(async (tx) => {
+      const agency = await tx.agency.create({
+        data: {
+          name: body.agency.name,
+          type: body.agency.type,
+          description: body.agency.description,
+          contactEmail: body.agency.contactEmail.toLowerCase(),
+        },
+      });
+
+      return tx.user.create({
+        data: {
+          name: body.name,
+          email,
+          passwordHash,
+          role: "agency",
+          agencyId: agency.id,
+        },
+      });
+    });
+
+    const token = signToken({ userId: user.id, role: user.role });
+    res.status(201).json({ token, user: publicUser(user) });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      next(new HttpError(409, "Email already registered"));
+      return;
+    }
+    next(error);
+  }
+});
+
 authRouter.post("/login", async (req, res, next) => {
   try {
     const body = loginSchema.parse(req.body);
