@@ -27,6 +27,14 @@ type Policy = {
   agencyId: string;
 };
 
+type AgencyOrg = {
+  id: string;
+  name: string;
+  type: "insurer" | "facilitator" | "department";
+  description: string;
+  contactEmail: string;
+};
+
 const emptyForm = {
   name: "",
   type: "insurance" as "insurance" | "government",
@@ -40,12 +48,22 @@ const emptyForm = {
   documentsRequired: "",
 };
 
+const emptyOrgForm = {
+  name: "",
+  type: "insurer" as AgencyOrg["type"],
+  description: "",
+  contactEmail: "",
+};
+
 export function MyPolicies() {
   const user = useAppSelector((s) => s.auth.user);
   const [policies, setPolicies] = useState<Policy[]>([]);
+  const [org, setOrg] = useState<AgencyOrg | null>(null);
+  const [orgForm, setOrgForm] = useState(emptyOrgForm);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [savingOrg, setSavingOrg] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -54,10 +72,18 @@ export function MyPolicies() {
     setLoading(true);
     setError(null);
     try {
-      const data = await api<{ policies: Policy[] }>(
-        "/api/policies?includeInactive=1",
-      );
-      setPolicies(data.policies.filter((p) => p.agencyId === user?.agencyId));
+      const [orgData, policyData] = await Promise.all([
+        api<{ agency: AgencyOrg }>("/api/agencies/me"),
+        api<{ policies: Policy[] }>("/api/policies?includeInactive=1"),
+      ]);
+      setOrg(orgData.agency);
+      setOrgForm({
+        name: orgData.agency.name,
+        type: orgData.agency.type,
+        description: orgData.agency.description,
+        contactEmail: orgData.agency.contactEmail,
+      });
+      setPolicies(policyData.policies);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load policies");
     } finally {
@@ -68,6 +94,26 @@ export function MyPolicies() {
   useEffect(() => {
     void load();
   }, [user?.agencyId]);
+
+  async function saveOrg(e: FormEvent) {
+    e.preventDefault();
+    setSavingOrg(true);
+    try {
+      const data = await api<{ agency: AgencyOrg }>("/api/agencies/me", {
+        method: "PUT",
+        body: JSON.stringify(orgForm),
+      });
+      setOrg(data.agency);
+      notify.success("Organization profile updated");
+    } catch (err) {
+      notify.error(
+        "Could not save org profile",
+        err instanceof Error ? err.message : undefined,
+      );
+    } finally {
+      setSavingOrg(false);
+    }
+  }
 
   function openCreate() {
     setEditingId(null);
@@ -177,23 +223,77 @@ export function MyPolicies() {
         {[
           ["Active Listed Policies", String(activeCount)],
           ["Total Listings", String(policies.length)],
-          ["Median First Response", "2h 15m"],
+          ["Organization", org?.name ?? "—"],
         ].map(([label, value]) => (
           <div
             key={label}
             className="flex flex-col gap-0.5 rounded border border-border bg-card p-4 shadow-sm"
           >
             <span className="text-xs font-bold text-muted-foreground">{label}</span>
-            <span
-              className={`font-display text-2xl font-bold tabular-nums ${
-                label.includes("Response") ? "text-success" : ""
-              }`}
-            >
+            <span className="font-display text-2xl font-bold tabular-nums truncate">
               {value}
             </span>
           </div>
         ))}
       </section>
+
+      <form
+        className="grid gap-3 rounded border border-border bg-card p-4 shadow-sm md:grid-cols-2"
+        onSubmit={saveOrg}
+      >
+        <h2 className="md:col-span-2 text-lg font-bold">Organization profile</h2>
+        <div className="space-y-1.5">
+          <Label>Organization name</Label>
+          <Input
+            value={orgForm.name}
+            onChange={(e) => setOrgForm((f) => ({ ...f, name: e.target.value }))}
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Type</Label>
+          <select
+            className="flex h-9 w-full rounded-sm border border-input bg-card px-3 text-sm"
+            value={orgForm.type}
+            onChange={(e) =>
+              setOrgForm((f) => ({
+                ...f,
+                type: e.target.value as AgencyOrg["type"],
+              }))
+            }
+          >
+            <option value="insurer">Insurer</option>
+            <option value="facilitator">Facilitator</option>
+            <option value="department">Department</option>
+          </select>
+        </div>
+        <div className="space-y-1.5 md:col-span-2">
+          <Label>Description</Label>
+          <Input
+            value={orgForm.description}
+            onChange={(e) =>
+              setOrgForm((f) => ({ ...f, description: e.target.value }))
+            }
+            required
+          />
+        </div>
+        <div className="space-y-1.5 md:col-span-2">
+          <Label>Public contact email</Label>
+          <Input
+            type="email"
+            value={orgForm.contactEmail}
+            onChange={(e) =>
+              setOrgForm((f) => ({ ...f, contactEmail: e.target.value }))
+            }
+            required
+          />
+        </div>
+        <div className="md:col-span-2">
+          <Button type="submit" variant="outline" disabled={savingOrg || loading}>
+            {savingOrg ? <ButtonLoader label="Saving…" /> : "Save org profile"}
+          </Button>
+        </div>
+      </form>
 
       {showForm && (
         <form

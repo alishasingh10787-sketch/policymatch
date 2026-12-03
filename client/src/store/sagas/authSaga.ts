@@ -10,6 +10,7 @@ import {
   bootstrapSuccess,
   loginRequest,
   logout,
+  registerAgencyRequest,
   registerRequest,
   type AuthUser,
 } from "@/store/slices/authSlice";
@@ -67,6 +68,27 @@ function* registerWorker(action: ReturnType<typeof registerRequest>) {
   }
 }
 
+function* registerAgencyWorker(action: ReturnType<typeof registerAgencyRequest>) {
+  try {
+    const data: { token: string; user: AuthUser } = yield call(
+      api,
+      "/api/auth/register-agency",
+      {
+        method: "POST",
+        body: JSON.stringify(action.payload),
+      },
+    );
+    setToken(data.token);
+    yield put(authSuccess(data));
+    notify.success("Agency account created", "Your org profile is ready — add listings next");
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Registration failed";
+    yield put(authFailure(message));
+    notify.error("Could not register agency", message);
+  }
+}
+
 function* logoutWorker() {
   setToken(null);
   notify.info("Signed out");
@@ -76,5 +98,6 @@ export function* authSaga() {
   yield takeLatest(bootstrapRequest.type, bootstrapWorker);
   yield takeLatest(loginRequest.type, loginWorker);
   yield takeLatest(registerRequest.type, registerWorker);
+  yield takeLatest(registerAgencyRequest.type, registerAgencyWorker);
   yield takeLatest(logout.type, logoutWorker);
 }

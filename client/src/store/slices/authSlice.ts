@@ -60,6 +60,23 @@ const authSlice = createSlice({
       state.status = "loading";
       state.error = null;
     },
+    registerAgencyRequest(
+      state,
+      _action: PayloadAction<{
+        name: string;
+        email: string;
+        password: string;
+        agency: {
+          name: string;
+          type: "insurer" | "facilitator" | "department";
+          description: string;
+          contactEmail: string;
+        };
+      }>,
+    ) {
+      state.status = "loading";
+      state.error = null;
+    },
     authSuccess(state, action: PayloadAction<{ user: AuthUser; token: string }>) {
       state.user = action.payload.user;
       state.token = action.payload.token;
@@ -88,6 +105,7 @@ export const {
   bootstrapEmpty,
   loginRequest,
   registerRequest,
+  registerAgencyRequest,
   authSuccess,
   authFailure,
   logout,

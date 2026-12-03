@@ -7,8 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { registerRequest } from "@/store/slices/authSlice";
+import {
+  registerAgencyRequest,
+  registerRequest,
+} from "@/store/slices/authSlice";
 import { cn } from "@/lib/utils";
+
+type AgencyType = "insurer" | "facilitator" | "department";
 
 export function Register() {
   const dispatch = useAppDispatch();
@@ -19,15 +24,38 @@ export function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [consent, setConsent] = useState(false);
+  const [orgName, setOrgName] = useState("");
+  const [orgType, setOrgType] = useState<AgencyType>("insurer");
+  const [orgDescription, setOrgDescription] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
 
   useEffect(() => {
-    if (status === "authenticated" && user) navigate("/profile");
+    if (status !== "authenticated" || !user) return;
+    navigate(user.role === "agency" ? "/agency/policies" : "/profile");
   }, [status, user, navigate]);
 
-  function onSubmit(e: FormEvent) {
+  function onCitizenSubmit(e: FormEvent) {
     e.preventDefault();
     if (!consent) return;
     dispatch(registerRequest({ name, email, password }));
+  }
+
+  function onAgencySubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!consent) return;
+    dispatch(
+      registerAgencyRequest({
+        name,
+        email,
+        password,
+        agency: {
+          name: orgName,
+          type: orgType,
+          description: orgDescription,
+          contactEmail: (contactEmail || email).trim(),
+        },
+      }),
+    );
   }
 
   return (
@@ -36,7 +64,8 @@ export function Register() {
         <div className="mb-5 flex flex-col gap-1">
           <h1 className="font-display text-2xl font-bold">Create your PolicyMatch account</h1>
           <p className="text-sm text-muted-foreground">
-            Citizen self-serve signup. Agency and admin accounts come from seed data.
+            Citizens start a requirements profile. Agencies complete org details and publish
+            listings.
           </p>
         </div>
 
@@ -51,7 +80,7 @@ export function Register() {
               key={value}
               content={
                 value === "agency"
-                  ? "Agency signup is invite-only in this demo — use agency@demo.com"
+                  ? "Create a partner login and complete your organization profile"
                   : "Create a citizen account and start your requirements profile"
               }
             >
@@ -72,17 +101,105 @@ export function Register() {
         </div>
 
         {roleTab === "agency" ? (
-          <div className="space-y-3 rounded-sm border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
-            <p>
-              Agency partner accounts are provisioned by admin (not self-serve in this
-              demo).
-            </p>
-            <Button asChild className="w-full">
-              <Link to="/login">Sign in as agency@demo.com</Link>
+          <form className="space-y-4" onSubmit={onAgencySubmit}>
+            <div className="space-y-1.5">
+              <Label htmlFor="agency-contact-name">Contact person</Label>
+              <Input
+                id="agency-contact-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="agency-email">Work email (login)</Label>
+              <Input
+                id="agency-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="agency-password">Password</Label>
+              <Input
+                id="agency-password"
+                type="password"
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="org-name">Organization name</Label>
+              <Input
+                id="org-name"
+                value={orgName}
+                onChange={(e) => setOrgName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="org-type">Organization type</Label>
+              <select
+                id="org-type"
+                className="flex h-9 w-full rounded-sm border border-input bg-card px-3 text-sm"
+                value={orgType}
+                onChange={(e) => setOrgType(e.target.value as AgencyType)}
+              >
+                <option value="insurer">Insurer</option>
+                <option value="facilitator">Facilitator</option>
+                <option value="department">Department</option>
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="org-description">Organization description</Label>
+              <Input
+                id="org-description"
+                value={orgDescription}
+                onChange={(e) => setOrgDescription(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="org-contact-email">Public contact email</Label>
+              <Input
+                id="org-contact-email"
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="Defaults to work email"
+              />
+            </div>
+            <label className="flex items-start gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                className="mt-1 rounded-sm"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+              />
+              <span>
+                I confirm this is a demo partner account and not a regulated onboarding flow.
+              </span>
+            </label>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button
+              type="submit"
+              variant="accent"
+              className="w-full"
+              disabled={status === "loading" || !consent}
+            >
+              {status === "loading" ? (
+                <ButtonLoader label="Creating…" />
+              ) : (
+                "Create agency account"
+              )}
             </Button>
-          </div>
+          </form>
         ) : (
-          <form className="space-y-4" onSubmit={onSubmit}>
+          <form className="space-y-4" onSubmit={onCitizenSubmit}>
             <div className="space-y-1.5">
               <Label htmlFor="name">Full name</Label>
               <Input
