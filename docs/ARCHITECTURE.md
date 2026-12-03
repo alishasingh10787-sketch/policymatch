@@ -22,6 +22,9 @@ policymatch/
 | `client` | UI only — talks to API via `src/lib/api.ts` |
 | `docs` | Specs, plans, decisions — not imported by runtime code |
 
+**UI stack (client):** React + Vite + TypeScript + **Tailwind CSS** + **shadcn/ui** (Radix primitives).  
+App-specific composites stay in `components/`; shadcn primitives live in `components/ui/`.
+
 **Do not** put business logic in React components or Prisma seed beyond demo data.
 
 ---
@@ -101,18 +104,21 @@ All APIs under `/api/...`:
 
 ```
 client/
+├── components.json             # shadcn config
 ├── index.html
 ├── src/
 │   ├── main.tsx
 │   ├── App.tsx                 # router only
-│   ├── index.css
+│   ├── index.css               # Tailwind + CSS variables (design tokens)
 │   ├── lib/
-│   │   └── api.ts              # fetch wrapper + auth header
+│   │   ├── api.ts              # fetch wrapper + auth header
+│   │   └── utils.ts            # cn() helper (shadcn)
 │   ├── context/
 │   │   └── AuthContext.tsx
-│   ├── components/             # shared presentational / layout
-│   │   ├── Layout.tsx
-│   │   ├── PolicyCard.tsx
+│   ├── components/
+│   │   ├── ui/                 # shadcn primitives ONLY (button, input, table, …)
+│   │   ├── Layout.tsx          # app chrome
+│   │   ├── PolicyCard.tsx      # domain composites built from ui/*
 │   │   └── TypeBadge.tsx
 │   ├── pages/                  # one route ≈ one page file
 │   │   ├── Landing.tsx
@@ -130,13 +136,15 @@ client/
 │   │   │   └── EnquiryInbox.tsx
 │   │   └── admin/
 │   │       └── AdminPanel.tsx
-│   └── types/                  # shared frontend types if needed
+│   └── types/
 │       └── index.ts
 ```
 
 ### Client rules
 
-- Pages own screens; components are reusable pieces.
+- Pages own screens; composites in `components/`; never edit generated `components/ui/` by hand except via `npx shadcn@latest add …`.
+- Prefer shadcn: `Button`, `Input`, `Label`, `Select`, `Card`, `Badge`, `Table`, `Tabs`, `Dialog`, `Sheet`, `Textarea`, `Separator`, `ScrollArea`, `Sonner` (toast).
+- Map partner palette → CSS variables in `index.css` / Tailwind theme (shadcn token style: `--background`, `--primary`, etc.).
 - Role-specific UI lives under `pages/agency/` and `pages/admin/`.
 - No Stripe/OpenAI secrets in the client (publishable key only if needed later).
 
@@ -178,6 +186,7 @@ client/
 | `*.routes.ts` suffix | Clear vs services; searchable; avoids `routes/auth.ts` colliding mentally with `middleware/auth.ts` |
 | Services separate from routes | Keeps AI/Stripe/match testable without HTTP |
 | Pages by persona folders | Agency/admin UI won’t clutter user flows |
+| **shadcn/ui + Tailwind** | Accessible primitives, easy token theming from Stitch/palette; not a heavy all-in design system |
 | Decision log + this doc | Kenpath interview: explain *why* structure exists |
 
 ---

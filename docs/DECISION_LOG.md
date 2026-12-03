@@ -138,6 +138,16 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | **Why** | Consistent structure for Kenpath review; Stitch designs stay on-brand (teal/civic-fintech, not purple AI cliché). |
 | **Tradeoff** | Slight rename from earlier plan’s `routes/auth.ts` → `auth.routes.ts` to avoid collision with `middleware/auth.ts`. |
 
+## 2026-12-03 — UI library: shadcn/ui
+
+| | |
+|--|--|
+| **Context** | Partner chose component library before sending palette/schema. |
+| **Decision** | Use **shadcn/ui** (Tailwind + Radix) for the React client. |
+| **Why** | Fast, accessible primitives; easy to map a custom color palette via CSS variables; stays lightweight vs MUI/Ant. |
+| **How** | `components/ui/` for shadcn only; domain composites (`PolicyCard`, etc.) compose those primitives. Palette from partner will override `--primary` / `--background` tokens. |
+| **Tradeoff** | Slight setup vs plain Tailwind; worth it for forms/tables/dialogs. |
+
 ## Task completion log
 
 | Task | Status | Commits | Notes |

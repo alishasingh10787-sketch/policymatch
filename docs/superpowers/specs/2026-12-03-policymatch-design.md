@@ -243,7 +243,7 @@ Look: clean, credible fintech/gov utility — not purple-gradient AI aesthetic. 
 
 | Layer | Choice | Reason |
 |-------|--------|--------|
-| Frontend | React + Vite + React Router + Tailwind | JD-aligned, fast to ship |
+| Frontend | React + Vite + React Router + Tailwind + **shadcn/ui** | JD-aligned; themable primitives for palette |
 | Backend | Node.js + Express | JD-aligned |
 | DB | PostgreSQL via Prisma | SQL design signal; good for Kenpath “good to have” |
 | Auth | JWT Bearer header | Simple, secure-enough for demo |

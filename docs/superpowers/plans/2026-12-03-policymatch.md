@@ -6,7 +6,7 @@
 
 **Architecture:** Monorepo with `server/` (Express + Prisma + PostgreSQL + OpenAI + Stripe) and `client/` (React + Vite + Tailwind + React Router). JWT auth with roles (`user` | `agency` | `admin`). Match flow: DB filter → optional AI rank/explain → fallback heuristic if no API key. Chat: SSE + tools. Payments: Stripe Checkout test mode with local simulate fallback.
 
-**Tech Stack:** TypeScript, Node.js, Express, Prisma, PostgreSQL, React 19, Vite, Tailwind CSS, Zod, bcrypt, jsonwebtoken, OpenAI SDK, Stripe SDK
+**Tech Stack:** TypeScript, Node.js, Express, Prisma, PostgreSQL, React 19, Vite, Tailwind CSS, **shadcn/ui**, Zod, bcrypt, jsonwebtoken, OpenAI SDK, Stripe SDK
 
 **Spec:** `docs/superpowers/specs/2026-12-03-policymatch-design.md`
 
@@ -24,6 +24,7 @@
 - Secrets via `.env`; commit `.env.example` only
 - GitHub target org/user: `alishasingh10787-sketch`
 - Maintain `docs/DECISION_LOG.md` on every task completion and any ruling that changes approach (why, not just what)
+- Client UI: **shadcn/ui** primitives in `client/src/components/ui/`; theme via CSS variables from partner palette
 
 ## Review Focus
 
@@ -291,23 +292,26 @@ git commit -m "chore: add demo seed for agencies and policies"
 ### Task 7: React client shell + auth pages
 
 **Files:**
-- Create: entire `client/` Vite React-TS Tailwind app; `AuthContext`, `api.ts`, `Layout`, `Landing`, `Login`, `Register`, routing in `App.tsx`
+- Create: entire `client/` Vite React-TS Tailwind + **shadcn/ui** app; `AuthContext`, `api.ts`, `utils.ts`, `components/ui/*`, `Layout`, `Landing`, `Login`, `Register`, routing in `App.tsx`
 
 **Interfaces:**
 - Consumes: auth API
 - `api.ts` attaches `Authorization: Bearer <token>` from localStorage
 - Protected routes redirect to `/login`
+- Init shadcn (`components.json`); add at least: button, input, label, card, badge
 
-- [ ] **Step 1: Scaffold Vite React-TS + Tailwind + React Router**
+- [ ] **Step 1: Scaffold Vite React-TS + Tailwind + React Router + shadcn/ui**
 
-- [ ] **Step 2: Implement AuthContext + Login/Register/Landing + Layout nav by role**
+- [ ] **Step 2: Wire design tokens (CSS variables) — placeholder teal theme until partner palette arrives**
 
-- [ ] **Step 3: Verify login with seed user against local API**
+- [ ] **Step 3: Implement AuthContext + Login/Register/Landing + Layout nav by role (shadcn Button/Input/Card)**
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 4: Verify login with seed user against local API**
+
+- [ ] **Step 5: Commit**
 
 ```bash
-git commit -m "feat: add React client shell and auth pages"
+git commit -m "feat: add React client shell with shadcn/ui and auth pages"
 ```
 
 ---
