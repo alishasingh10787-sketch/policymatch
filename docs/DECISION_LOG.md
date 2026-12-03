@@ -143,7 +143,7 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | Task | Status | Commits | Notes |
 |------|--------|---------|-------|
 | 1 Scaffold + Prisma | ✅ complete | `c25fe8a..c386b31` | Review clean. Models include Payment + ChatMessage. |
-| 2 Auth + app shell | ⏳ in progress | — | Partial files exist; finishing with ARCHITECTURE naming. |
+| 2 Auth + app shell | 🟡 coded, tests blocked | pending commit | `auth.routes.ts` + `app.ts` done. Auth test needs local Postgres (Docker socket unavailable in agent env). |
 | 3–12 | pending | — | — |
 
 ---
