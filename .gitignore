@@ -1,8 +1,9 @@
 node_modules/
 dist/
 .env
-.env.*
-!.env.example
-coverage/
+server/.env
+client/.env
 *.log
 .DS_Store
+.superpowers/
+coverage/
