@@ -28,23 +28,7 @@ paymentsRouter.post("/checkout", async (req, res, next) => {
 
     const stripe = getStripe();
     if (!stripe) {
-      const payment = await prisma.payment.upsert({
-        where: { enquiryId: enquiry.id },
-        create: {
-          userId: req.user!.userId,
-          enquiryId: enquiry.id,
-          amountInPaise: APPLICATION_FEE_PAISE,
-          currency: "inr",
-          status: "paid",
-        },
-        update: { status: "paid" },
-      });
-      await prisma.enquiry.update({
-        where: { id: enquiry.id },
-        data: { paymentStatus: "paid" },
-      });
-      res.json({ simulated: true, paymentId: payment.id });
-      return;
+      throw new HttpError(503, "Stripe is not configured. Set STRIPE_SECRET_KEY in server/.env");
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -86,6 +70,10 @@ paymentsRouter.post("/checkout", async (req, res, next) => {
       where: { id: enquiry.id },
       data: { paymentStatus: "pending", stripeSessionId: session.id },
     });
+
+    if (!session.url) {
+      throw new HttpError(502, "Stripe did not return a Checkout URL");
+    }
 
     res.json({ url: session.url });
   } catch (error) {

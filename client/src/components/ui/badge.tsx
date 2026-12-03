@@ -11,6 +11,7 @@ const badgeVariants = cva(
         insurance: "bg-insurance text-insurance-fg",
         government: "bg-govt text-govt-fg",
         success: "bg-success-bg text-success",
+        warning: "bg-govt text-govt-fg",
         outline: "border border-border text-muted-foreground",
       },
     },

@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { Layout } from "@/components/Layout";
 import { StoryMode } from "@/components/onboarding/StoryMode";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { AdminPanel } from "@/pages/admin/AdminPanel";
 import { EnquiryInbox } from "@/pages/agency/EnquiryInbox";
 import { MyPolicies } from "@/pages/agency/MyPolicies";
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <BootstrapAuth>
+        <TooltipProvider>
         <Toaster
           position="top-right"
           richColors
@@ -68,6 +70,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
+        </TooltipProvider>
       </BootstrapAuth>
     </BrowserRouter>
   );

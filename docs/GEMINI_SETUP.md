@@ -15,13 +15,19 @@ Free tier usually includes generous daily limits on Flash models. Exact quotas c
 
 ```env
 GEMINI_API_KEY=AIza...your_key...
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-3.6-flash
 # Optional safety caps (defaults shown)
 AI_DAILY_LIMIT_PER_USER=15
 AI_ENABLED=true
 ```
 
 Leave `OPENAI_API_KEY` empty if you are not using OpenAI.
+
+If you see **503 high demand** on `gemini-3.8-flash`, the server automatically retries, then tries `gemini-3.6-flash` → `gemini-3.5-flash-lite` → `gemini-2.5-flash-lite`, then OpenAI if configured. You can also set a quieter primary:
+
+```env
+GEMINI_MODEL=gemini-3.6-flash
+```
 
 ## 3. Restart the API
 
@@ -36,7 +42,7 @@ Then try **Match**, **Explain this policy**, or **AI advisor**.
 - AI keys stay **server-side only**  
 - Express rate limits on `/api/match`, `/api/ai`, `/api/chat`  
 - **Per-user daily AI call cap** (`AI_DAILY_LIMIT_PER_USER`, default 15)  
-- Small Flash model by default (`gemini-2.0-flash`)  
+- Flash model by default (`gemini-3.6-flash`); retries + model fallbacks on 503  
 - If the cap is hit, the app falls back to heuristic / offline messages  
 
 ## Safety tips

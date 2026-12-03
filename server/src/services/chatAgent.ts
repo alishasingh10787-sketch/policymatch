@@ -3,7 +3,12 @@ import OpenAI from "openai";
 
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
-import { activeProvider, claimAiQuota, generateText } from "./llm.js";
+import {
+  activeProvider,
+  claimAiQuota,
+  streamGeminiText,
+} from "./llm.js";
+import { touchThread } from "./chatThreads.js";
 
 const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
   {
@@ -95,8 +100,43 @@ async function runTool(
   return JSON.stringify({ error: "unknown tool" });
 }
 
+async function loadThreadContext(userId: string, threadId: string) {
+  const thread = await prisma.chatThread.findFirst({
+    where: { id: threadId, userId },
+  });
+  if (!thread) {
+    throw new Error("Thread not found");
+  }
+
+  let pinnedPolicy: unknown = null;
+  if (thread.contextJson) {
+    try {
+      pinnedPolicy = JSON.parse(thread.contextJson);
+    } catch {
+      pinnedPolicy = null;
+    }
+  } else if (thread.policyId) {
+    pinnedPolicy = await prisma.policy.findUnique({
+      where: { id: thread.policyId },
+      include: { agency: { select: { name: true, type: true } } },
+    });
+  }
+
+  const [profile, history] = await Promise.all([
+    prisma.userProfile.findUnique({ where: { userId } }),
+    prisma.chatMessage.findMany({
+      where: { threadId, userId, role: { in: ["user", "assistant"] } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  ]);
+
+  return { thread, pinnedPolicy, profile, history: history.reverse() };
+}
+
 async function* geminiChat(
   userId: string,
+  threadId: string,
   message: string,
 ): AsyncGenerator<{ type: "token" | "done" | "error" | "fallback"; content?: string; message?: string }> {
   if (!claimAiQuota(userId)) {
@@ -108,60 +148,43 @@ async function* geminiChat(
     return;
   }
 
-  const [profile, policies, history] = await Promise.all([
-    prisma.userProfile.findUnique({ where: { userId } }),
-    prisma.policy.findMany({
-      where: { isActive: true },
-      take: 12,
-      select: {
-        id: true,
-        name: true,
-        type: true,
-        summary: true,
-        tags: true,
-        region: true,
-        premiumMin: true,
-        benefits: true,
-      },
-    }),
-    prisma.chatMessage.findMany({
-      where: { userId, role: { in: ["user", "assistant"] } },
-      orderBy: { createdAt: "desc" },
-      take: 8,
-    }),
-  ]);
+  const { thread, pinnedPolicy, profile, history } = await loadThreadContext(
+    userId,
+    threadId,
+  );
 
   await prisma.chatMessage.create({
-    data: { userId, role: "user", content: message },
+    data: { userId, threadId, role: "user", content: message },
   });
+  await touchThread(threadId, message);
 
   try {
-    const text = await generateText({
-      // quota already claimed above
-      userId: undefined,
+    let full = "";
+    for await (const token of streamGeminiText({
       system:
-        "You are PolicyMatch Advisor for Indian insurance and government schemes. Use ONLY the catalog JSON provided. If unsure, say so. Keep answers short and civic-minded.",
+        "You are PolicyMatch Advisor for Indian insurance and government schemes. Prefer the pinnedPolicy in this thread when answering. Use ONLY catalog JSON provided. If unsure, say so. Keep answers short and civic-minded. Prefer short paragraphs and line breaks for readability.",
       user: JSON.stringify({
         question: message,
+        threadTitle: thread.title,
+        pinnedPolicy,
         profile,
-        catalog: policies,
-        recentChat: history.reverse().map((m) => ({ role: m.role, content: m.content })),
+        recentChat: history.map((m) => ({ role: m.role, content: m.content })),
       }),
-    });
+    })) {
+      full += token;
+      yield { type: "token", content: token };
+    }
 
-    const full =
-      text?.trim() ||
-      "I could not generate an answer right now. Try Match results instead.";
-
-    // stream in small chunks for UI feel
-    const parts = full.match(/.{1,24}/gs) ?? [full];
-    for (const part of parts) {
-      yield { type: "token", content: part };
+    if (!full.trim()) {
+      full =
+        "I could not generate an answer right now. Try Match results instead.";
+      yield { type: "token", content: full };
     }
 
     await prisma.chatMessage.create({
-      data: { userId, role: "assistant", content: full },
+      data: { userId, threadId, role: "assistant", content: full },
     });
+    await touchThread(threadId);
     yield { type: "done" };
   } catch (error) {
     yield {
@@ -173,6 +196,7 @@ async function* geminiChat(
 
 export async function* streamChatReply(
   userId: string,
+  threadId: string,
   message: string,
 ): AsyncGenerator<{ type: "token" | "done" | "error" | "fallback"; content?: string; message?: string }> {
   const provider = activeProvider();
@@ -186,7 +210,7 @@ export async function* streamChatReply(
   }
 
   if (provider === "gemini") {
-    yield* geminiChat(userId, message);
+    yield* geminiChat(userId, threadId, message);
     return;
   }
 
@@ -200,23 +224,26 @@ export async function* streamChatReply(
   }
 
   const openai = new OpenAI({ apiKey: env.openaiApiKey });
-  const history = await prisma.chatMessage.findMany({
-    where: { userId, role: { in: ["user", "assistant"] } },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-  });
+  const { thread, pinnedPolicy, history } = await loadThreadContext(userId, threadId);
 
   await prisma.chatMessage.create({
-    data: { userId, role: "user", content: message },
+    data: { userId, threadId, role: "user", content: message },
   });
+  await touchThread(threadId, message);
+
+  const pinnedHint = pinnedPolicy
+    ? ` This thread is focused on pinned policy: ${JSON.stringify(pinnedPolicy)}. Prefer get_policy for that id when clarifying details.`
+    : "";
 
   const messages: ChatCompletionMessageParam[] = [
     {
       role: "system",
       content:
-        "You are PolicyMatch Advisor for Indian insurance plans and government schemes. Use tools before answering specifics. Never invent coverage not returned by tools. Be clear and civic-minded.",
+        "You are PolicyMatch Advisor for Indian insurance plans and government schemes. Use tools before answering specifics. Never invent coverage not returned by tools. Be clear and civic-minded." +
+        pinnedHint +
+        ` Thread title: ${thread.title}.`,
     },
-    ...history.reverse().map((m) => ({
+    ...history.map((m) => ({
       role: m.role as "user" | "assistant",
       content: m.content,
     })),
@@ -270,9 +297,10 @@ export async function* streamChatReply(
 
       if (full.trim()) {
         await prisma.chatMessage.create({
-          data: { userId, role: "assistant", content: full },
+          data: { userId, threadId, role: "assistant", content: full },
         });
       }
+      await touchThread(threadId);
       yield { type: "done" };
       return;
     }

@@ -10,6 +10,7 @@ export type MatchResult = {
     type: "insurance" | "government";
     summary: string;
     premiumMin?: number | null;
+    coverageAmount?: number | null;
     agency: { name: string };
   };
 };

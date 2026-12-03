@@ -46,7 +46,7 @@ const STEPS: Step[] = [
   {
     id: "enquiries",
     title: "Step 4 — Enquiries & ₹99 fee",
-    body: "Track enquiry status. Pay the demo application fee (Stripe test or simulated).",
+    body: "Track enquiry status. Pay the ₹99 application fee via Stripe Checkout (test mode).",
     path: "/enquiries",
     target: "[data-tour='nav-enquiries']",
   },

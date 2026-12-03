@@ -8,7 +8,7 @@ React + shadcn/ui frontend, Node/Express + Prisma/PostgreSQL backend, optional O
 - **Client:** React, Vite, Tailwind v4, shadcn-style UI, React Router, **Redux Toolkit + Redux Saga**  
 - **Server:** Express, Prisma, PostgreSQL, Zod, JWT  
 - **AI:** OpenAI (`gpt-4o-mini`) — match rank, explain, streaming advisor  
-- **Payments:** Stripe Checkout test mode (₹99) with local simulate fallback  
+- **Payments:** Stripe Checkout test mode (₹99 enquiry fee)  
 
 ## Design
 
@@ -69,7 +69,7 @@ Provider order: Gemini → OpenAI → heuristic/offline fallback. Daily cap: `AI
 
 - Matching: **DB/filter first**, then AI rank (heuristic fallback without API key).  
 - Chat: SSE tool-using advisor (`search_policies`, `get_policy`, `get_my_profile`).  
-- Payments: Stripe Checkout test mode, or simulated paid when keys unset.  
+- Payments: Stripe Checkout test mode only (`STRIPE_SECRET_KEY` required).  
 - New users: **Story mode** tour + Getting Started checklist; toasts via Sonner.  
 
 ## Repo

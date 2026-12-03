@@ -5,6 +5,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   await prisma.chatMessage.deleteMany();
+  await prisma.chatThread.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.enquiry.deleteMany();
   await prisma.shortlist.deleteMany();

@@ -21,7 +21,7 @@ export const env = {
   clientOrigin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
   openaiApiKey: optional("OPENAI_API_KEY"),
   geminiApiKey: optional("GEMINI_API_KEY"),
-  geminiModel: process.env.GEMINI_MODEL ?? "gemini-2.0-flash",
+  geminiModel: process.env.GEMINI_MODEL ?? "gemini-3.6-flash",
   aiEnabled: (process.env.AI_ENABLED ?? "true").toLowerCase() !== "false",
   aiDailyLimitPerUser: Number(process.env.AI_DAILY_LIMIT_PER_USER ?? "15"),
   stripeSecretKey: optional("STRIPE_SECRET_KEY"),

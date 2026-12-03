@@ -1,101 +1,138 @@
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export function Landing() {
   return (
     <main className="flex-1">
       <section className="hero-surface border-b border-border text-primary-foreground">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-24">
-          <p className="font-display text-2xl font-bold tracking-tight md:text-3xl">
-            PolicyMatch
-          </p>
           <h1 className="max-w-3xl text-balance font-display text-4xl font-bold tracking-tight md:text-5xl">
             Find the right insurance plan and government scheme for your household.
           </h1>
-          <p className="max-w-2xl text-base text-zinc-300">
-            Tell us what you need. We filter real options from the catalog, explain the
-            fit, and connect you to the right agency.
+          <p className="max-w-2xl text-pretty text-base text-zinc-300">
+            PolicyMatch evaluates your family size, income bracket, and state eligibility
+            to rank IRDAI-regulated insurance plans alongside central and state welfare
+            schemes in one transparent view.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button variant="accent" size="lg" asChild>
-              <Link to="/register">Build my profile & match</Link>
+              <Link to="/register">Build My Profile & Match</Link>
             </Button>
-            <Button
-              size="lg"
-              className="border border-white/20 bg-transparent text-white hover:bg-white/10"
-              asChild
-            >
-              <Link to="/login">Browse after sign in</Link>
-            </Button>
+            <Tooltip content="Sign in to browse ranked sample matches from the demo catalog">
+              <Button
+                size="lg"
+                className="border border-white/25 bg-zinc-800 text-white hover:bg-zinc-700"
+                asChild
+              >
+                <Link to="/login">Browse Sample Matches</Link>
+              </Button>
+            </Tooltip>
           </div>
         </div>
       </section>
 
-      <section id="how-it-works" className="mx-auto max-w-7xl px-6 py-10">
-        <h2 className="font-display text-2xl font-bold">How it works</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Profile → Match → Enquire. Deterministic filters first; AI explains the fit.
-          After sign-in, use <span className="font-bold text-foreground">Story mode</span>{" "}
-          for a guided walkthrough.
-        </p>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            ["1. Requirements", "Age, city, goals, budget, insurance and/or government."],
-            ["2. Match", "Catalog filter + Fit Score with plain-language why."],
-            ["3. Enquire", "Shortlist, compare, enquire, optional ₹99 demo fee."],
-          ].map(([title, body]) => (
-            <li key={title} className="rounded-md border border-border bg-card p-4 shadow-sm">
-              <h3 className="text-sm font-bold">{title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="rounded-md border border-border bg-card p-4 shadow-sm">
-            <h3 className="text-sm font-bold">What you can do</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>Match private insurance plans and government schemes together</li>
-              <li>Compare up to three options side by side</li>
-              <li>Chat with an AI advisor grounded in catalog tools</li>
-              <li>Pay a demo ₹99 enquiry fee (Stripe test or simulated)</li>
-            </ul>
-          </div>
-          <div className="rounded-md border border-border bg-card p-4 shadow-sm">
-            <h3 className="text-sm font-bold">Demo accounts</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              user@demo.com / Password123! · agency@demo.com · admin@demo.com
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Add OPENAI_API_KEY in server/.env for live AI ranking and chat — see
-              docs/OPENAI_SETUP.md.
+      <section id="how-it-works" className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-12">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <h2 className="font-display text-2xl font-bold md:text-[28px]">
+              From household profile to verified shortlist
+            </h2>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Answer four structured steps and review why each option fits.
             </p>
           </div>
-        </div>
-      </section>
-
-      <section className="border-t border-border bg-muted/40">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-10 md:grid-cols-2">
-          <div>
-            <h2 className="font-display text-xl font-bold">Insurance plans</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Private IRDAI-style demo plans with premium ranges and coverage amounts.
-            </p>
-          </div>
-          <div>
-            <h2 className="font-display text-xl font-bold">Government schemes</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Central/state-style demo schemes with documents checklist and apply guidance.
-            </p>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {[
+              [
+                "01 · Profile",
+                "Share household & income",
+                "Enter your state, annual income, family members, and existing cover in under two minutes.",
+              ],
+              [
+                "02 · Compare",
+                "Review ranked fit scores",
+                "Inspect plain-language explanations, waiting periods, and side-by-side comparisons.",
+              ],
+              [
+                "03 · Enquire",
+                "Submit a verified enquiry",
+                "Pay a one-time ₹99 fee to connect with an IRDAI-licensed advisor or scheme desk.",
+              ],
+            ].map(([step, title, body]) => (
+              <div
+                key={step}
+                className="flex flex-col gap-2 rounded border border-border bg-muted/60 p-5"
+              >
+                <span className="font-mono text-[13px] font-medium text-accent">{step}</span>
+                <h3 className="text-[15px] font-bold">{title}</h3>
+                <p className="text-sm text-muted-foreground">{body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-8">
-        <p className="text-xs text-muted-foreground">
-          Demo catalog for portfolio / educational use. Not real IRDAI products or
-          official government benefits.
-        </p>
+      <section id="coverage-types" className="border-b border-border bg-background">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-12">
+          <div className="flex flex-col gap-2.5 lg:col-span-5">
+            <h2 className="font-display text-2xl font-bold md:text-[28px]">
+              Two distinct protection tracks, evaluated together
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              PolicyMatch labels every result clearly so you never confuse a government
+              welfare entitlement with a commercial policy.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+            <div className="flex flex-col gap-2.5 rounded border border-border bg-card p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-insurance px-2.5 py-0.5 text-xs font-bold text-insurance-fg">
+                  Insurance Plan
+                </span>
+                <span className="font-mono text-[13px] tabular-nums">₹5L – ₹2Cr</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Private health, term life, and critical illness plans regulated by IRDAI
+                with Section 80D/80C tax eligibility.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5 rounded border border-border bg-card p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-govt px-2.5 py-0.5 text-xs font-bold text-govt-fg">
+                  Govt Scheme
+                </span>
+                <span className="font-mono text-[13px] tabular-nums">Zero / Low Fee</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Central and state welfare programs including Ayushman Bharat PM-JAY,
+                PMJJBY, and state health assurances.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="trust" className="bg-accent text-accent-foreground">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-6 py-8 md:flex-row md:items-center">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-display text-xl font-bold md:text-[22px]">
+              Grounded in official circulars and transparent fee rules
+            </h2>
+            <p className="text-sm text-accent-foreground/90">
+              Every AI explanation cites the exact policy brochure, IRDAI circular, or
+              government gazette notification.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
+            asChild
+          >
+            <Link to="/register">Start Eligibility Check</Link>
+          </Button>
+        </div>
       </section>
     </main>
   );

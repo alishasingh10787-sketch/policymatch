@@ -98,9 +98,9 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | | |
 |--|--|
 | **Context** | Partner asked for mock payments via Stripe. |
-| **Decision** | Stripe **Checkout test mode**; fixed **₹99 (9900 paise)** application fee on enquiry; confirm-on-return (no webhook required v1); **simulate-paid** if keys unset. |
-| **Why** | Real Stripe integration skill without production charges; demo still works without keys. |
-| **Tradeoff** | Not full billing/subscriptions/commissions. |
+| **Decision** | Stripe **Checkout test mode**; fixed **₹99 (9900 paise)** application fee on enquiry; confirm-on-return (no webhook required v1). Simulated pay removed once keys are present — checkout requires `STRIPE_SECRET_KEY`. |
+| **Why** | Real Stripe integration skill without production charges; avoid fake “paid” states that hide Checkout bugs. |
+| **Tradeoff** | Not full billing/subscriptions/commissions; local demo needs Stripe test keys. |
 
 ### Spec/plan files
 
@@ -208,6 +208,18 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | 10 Chat | ✅ | SSE tool agent | Fallback without OpenAI key |
 | 11 Stripe | ✅ | checkout + simulate | ₹99 fee |
 | 12 README | ✅ | root README | run scripts |
+
+---
+
+## 2026-12-03 — Chat threads + policy-scoped advisor
+
+| | |
+|--|--|
+| **Context** | Citizen wants Ask AI on a specific policy, separate chat histories, and stored context. |
+| **Decision** | `ChatThread` (`title`, optional `policyId`, `contextJson`) + messages scoped by `threadId`. Reuse latest thread per policy on Ask AI; **New chat** always creates. Deep-link `/advisor?policyId=` / `?threadId=`. |
+| **Why** | Flat single history mixed policies; Stitch advisor already implies grounded context sidebar. |
+| **Tradeoff** | Existing flat chat rows wiped in migration (demo). |
+| **Files** | `schema.prisma`, `chat.routes.ts`, `chatAgent.ts`, `chatThreads.ts`, `ChatAdvisor.tsx`, `PolicyDetail.tsx` |
 
 ---
 

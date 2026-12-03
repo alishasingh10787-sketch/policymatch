@@ -70,6 +70,7 @@ model User {
   shortlists   Shortlist[]
   enquiries    Enquiry[]
   payments     Payment[]
+  chatThreads  ChatThread[]
   chatMessages ChatMessage[]
 
   @@index([agencyId])
@@ -109,9 +110,10 @@ model Policy {
   isActive          Boolean     @default(true)
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
-  agency            Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  agency            Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   shortlists        Shortlist[]
   enquiries         Enquiry[]
+  chatThreads       ChatThread[]
 
   @@index([agencyId])
   @@index([type, isActive])
@@ -180,14 +182,33 @@ model Payment {
   @@index([userId])
 }
 
+model ChatThread {
+  id          String        @id @default(cuid())
+  userId      String
+  title       String
+  policyId    String?
+  contextJson String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policy      Policy?       @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  messages    ChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@index([userId, policyId])
+}
+
 model ChatMessage {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   userId    String
+  threadId  String
   role      ChatRole
   content   String
   toolName  String?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([threadId, createdAt])
 }
