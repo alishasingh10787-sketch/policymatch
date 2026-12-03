@@ -57,11 +57,16 @@ npm run dev:client
 | agency@demo.com | Password123! | Agency |
 | admin@demo.com | Password123! | Admin |
 
+## OpenAI key
+
+See [`docs/OPENAI_SETUP.md`](docs/OPENAI_SETUP.md). Put `OPENAI_API_KEY` in `server/.env` and restart the API.
+
 ## Architecture notes
 
 - Matching: **DB/filter first**, then AI rank (heuristic fallback without API key).  
 - Chat: SSE tool-using advisor (`search_policies`, `get_policy`, `get_my_profile`).  
 - Payments: Stripe Checkout test mode, or simulated paid when keys unset.  
+- New users: **Story mode** tour + Getting Started checklist; toasts via Sonner.  
 
 ## Repo
 

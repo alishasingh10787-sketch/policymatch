@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
+import { notify } from "@/lib/toast";
 
 type Policy = {
   id: string;
@@ -36,21 +37,43 @@ export function PolicyDetail() {
 
   async function explain() {
     if (!id) return;
-    const data = await api<{ explanation: string }>("/api/ai/explain", {
-      method: "POST",
-      body: JSON.stringify({ policyId: id }),
-    });
-    setExplanation(data.explanation);
+    try {
+      const data = await api<{ explanation: string; aiUsed?: boolean }>(
+        "/api/ai/explain",
+        {
+          method: "POST",
+          body: JSON.stringify({ policyId: id }),
+        },
+      );
+      setExplanation(data.explanation);
+      notify.success(
+        "Explanation ready",
+        data.aiUsed === false ? "Fallback text (no OpenAI key)" : undefined,
+      );
+    } catch (err) {
+      notify.error(
+        "Explain failed",
+        err instanceof Error ? err.message : undefined,
+      );
+    }
   }
 
   async function enquire(e: FormEvent) {
     e.preventDefault();
     if (!id) return;
-    await api("/api/enquiries", {
-      method: "POST",
-      body: JSON.stringify({ policyId: id, message }),
-    });
-    setStatus("Enquiry submitted.");
+    try {
+      await api("/api/enquiries", {
+        method: "POST",
+        body: JSON.stringify({ policyId: id, message }),
+      });
+      setStatus("Enquiry submitted.");
+      notify.success("Enquiry sent", "Track it under My enquiries");
+    } catch (err) {
+      notify.error(
+        "Enquiry failed",
+        err instanceof Error ? err.message : undefined,
+      );
+    }
   }
 
   if (!policy) {

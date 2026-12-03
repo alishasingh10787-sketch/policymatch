@@ -1,6 +1,7 @@
 import { call, put, takeLatest } from "redux-saga/effects";
 
 import { api } from "@/lib/api";
+import { notify } from "@/lib/toast";
 import {
   fetchProfileFailure,
   fetchProfileRequest,
@@ -31,12 +32,12 @@ function* saveProfileWorker(action: ReturnType<typeof saveProfileRequest>) {
       body: JSON.stringify(action.payload),
     });
     yield put(saveProfileSuccess(data.profile));
+    notify.success("Profile saved", "Ready to check your matches");
   } catch (error) {
-    yield put(
-      saveProfileFailure(
-        error instanceof Error ? error.message : "Failed to save profile",
-      ),
-    );
+    const message =
+      error instanceof Error ? error.message : "Failed to save profile";
+    yield put(saveProfileFailure(message));
+    notify.error("Could not save profile", message);
   }
 }
 

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { GettingStartedCard } from "@/components/GettingStartedCard";
 import { PolicyCard } from "@/components/PolicyCard";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -17,7 +18,12 @@ export function Match() {
   );
 
   return (
-    <main className="mx-auto max-w-7xl flex-1 px-6 py-8">
+    <main className="mx-auto max-w-7xl flex-1 px-6 py-8" data-tour="page-match">
+      {results.length === 0 && (
+        <div className="mb-6">
+          <GettingStartedCard />
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold">Match results</h1>

@@ -1,6 +1,7 @@
 import { call, put, takeLatest } from "redux-saga/effects";
 
 import { api, getToken, setToken } from "@/lib/api";
+import { notify } from "@/lib/toast";
 import {
   authFailure,
   authSuccess,
@@ -36,10 +37,11 @@ function* loginWorker(action: ReturnType<typeof loginRequest>) {
     });
     setToken(data.token);
     yield put(authSuccess(data));
+    notify.success("Signed in", `Welcome back, ${data.user.name}`);
   } catch (error) {
-    yield put(
-      authFailure(error instanceof Error ? error.message : "Login failed"),
-    );
+    const message = error instanceof Error ? error.message : "Login failed";
+    yield put(authFailure(message));
+    notify.error("Sign in failed", message);
   }
 }
 
@@ -55,15 +57,19 @@ function* registerWorker(action: ReturnType<typeof registerRequest>) {
     );
     setToken(data.token);
     yield put(authSuccess(data));
+    notify.success("Account created", "Next: complete your requirements profile");
+    localStorage.removeItem("policymatch_story_v1");
   } catch (error) {
-    yield put(
-      authFailure(error instanceof Error ? error.message : "Registration failed"),
-    );
+    const message =
+      error instanceof Error ? error.message : "Registration failed";
+    yield put(authFailure(message));
+    notify.error("Could not register", message);
   }
 }
 
 function* logoutWorker() {
   setToken(null);
+  notify.info("Signed out");
 }
 
 export function* authSaga() {

@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "sonner";
 
 import { Layout } from "@/components/Layout";
+import { StoryMode } from "@/components/onboarding/StoryMode";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AdminPanel } from "@/pages/admin/AdminPanel";
 import { EnquiryInbox } from "@/pages/agency/EnquiryInbox";
@@ -31,6 +33,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <BootstrapAuth>
+        <Toaster
+          position="top-right"
+          richColors
+          closeButton
+          toastOptions={{ className: "font-sans text-sm" }}
+        />
+        <StoryMode />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Landing />} />

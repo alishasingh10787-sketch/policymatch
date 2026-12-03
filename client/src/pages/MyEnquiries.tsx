@@ -5,6 +5,7 @@ import { TypeBadge } from "@/components/TypeBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { notify } from "@/lib/toast";
 
 type Enquiry = {
   id: string;
@@ -38,26 +39,39 @@ export function MyEnquiries() {
       })
         .then(() => {
           setNote("Payment confirmed.");
+          notify.success("Payment confirmed");
           return load();
         })
-        .catch((err) => setNote(err instanceof Error ? err.message : "Confirm failed"));
+        .catch((err) => {
+          const message = err instanceof Error ? err.message : "Confirm failed";
+          setNote(message);
+          notify.error("Payment confirm failed", message);
+        });
     }
   }, [params]);
 
   async function pay(enquiryId: string) {
-    const data = await api<{ url?: string; simulated?: boolean; paymentId?: string }>(
-      "/api/payments/checkout",
-      {
-        method: "POST",
-        body: JSON.stringify({ enquiryId }),
-      },
-    );
-    if (data.url) {
-      window.location.href = data.url;
-      return;
+    try {
+      const data = await api<{ url?: string; simulated?: boolean; paymentId?: string }>(
+        "/api/payments/checkout",
+        {
+          method: "POST",
+          body: JSON.stringify({ enquiryId }),
+        },
+      );
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setNote("Demo pay completed (Stripe keys not configured).");
+      notify.success("Demo payment recorded", "Stripe keys not set — simulated paid");
+      await load();
+    } catch (err) {
+      notify.error(
+        "Payment failed",
+        err instanceof Error ? err.message : undefined,
+      );
     }
-    setNote("Demo pay completed (Stripe keys not configured).");
-    await load();
   }
 
   return (

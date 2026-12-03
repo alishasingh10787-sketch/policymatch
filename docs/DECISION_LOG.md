@@ -169,6 +169,14 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | **Format** | HTML + Tailwind CDN mocks — **reference only**; implement as React + shadcn, not raw HTML paste. |
 | **Not included** | Native Figma file / component library library package — HTML is the source of truth for layout. |
 
+## 2026-12-03 — Toasts + Story mode + OpenAI docs
+
+| | |
+|--|--|
+| **Context** | Partner asked how to get OpenAI key; features felt light; wanted guided new-user flow + toasts. |
+| **Decision** | Sonner toasts on auth/match/profile/enquiry/pay; **Story mode** spotlight tour; Getting Started card on Match; `docs/OPENAI_SETUP.md`. |
+| **Why** | Improves first-run clarity without bloating into a full product analytics suite. |
+
 ## 2026-12-03 — Login 502 + Redux Saga
 
 | | |

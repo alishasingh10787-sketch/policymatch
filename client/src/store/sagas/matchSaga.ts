@@ -1,6 +1,7 @@
 import { call, put, select, takeLatest } from "redux-saga/effects";
 
 import { api } from "@/lib/api";
+import { notify } from "@/lib/toast";
 import {
   matchFailure,
   matchRequest,
@@ -24,10 +25,14 @@ function* matchWorker() {
       },
     );
     yield put(matchSuccess(data));
-  } catch (error) {
-    yield put(
-      matchFailure(error instanceof Error ? error.message : "Match failed"),
+    notify.success(
+      `${data.results.length} matches found`,
+      data.aiUsed ? "Ranked with AI" : "Ranked with heuristic fallback",
     );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Match failed";
+    yield put(matchFailure(message));
+    notify.error("Match failed", message);
   }
 }
 
@@ -37,8 +42,12 @@ function* shortlistWorker(action: ReturnType<typeof shortlistRequest>) {
       method: "POST",
       body: JSON.stringify({ policyId: action.payload }),
     });
-  } catch {
-    // non-blocking; UI can ignore
+    notify.success("Added to shortlist");
+  } catch (error) {
+    notify.error(
+      "Could not shortlist",
+      error instanceof Error ? error.message : undefined,
+    );
   }
 }
 

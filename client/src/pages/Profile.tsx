@@ -76,7 +76,7 @@ export function Profile() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl flex-1 px-6 py-8">
+    <main className="mx-auto max-w-3xl flex-1 px-6 py-8" data-tour="page-profile">
       <Card>
         <CardHeader>
           <CardTitle>Requirements profile</CardTitle>

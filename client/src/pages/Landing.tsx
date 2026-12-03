@@ -36,6 +36,8 @@ export function Landing() {
         <h2 className="font-display text-2xl font-bold">How it works</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Profile → Match → Enquire. Deterministic filters first; AI explains the fit.
+          After sign-in, use <span className="font-bold text-foreground">Story mode</span>{" "}
+          for a guided walkthrough.
         </p>
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {[
@@ -49,6 +51,27 @@ export function Landing() {
             </li>
           ))}
         </ol>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="rounded-md border border-border bg-card p-4 shadow-sm">
+            <h3 className="text-sm font-bold">What you can do</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>Match private insurance plans and government schemes together</li>
+              <li>Compare up to three options side by side</li>
+              <li>Chat with an AI advisor grounded in catalog tools</li>
+              <li>Pay a demo ₹99 enquiry fee (Stripe test or simulated)</li>
+            </ul>
+          </div>
+          <div className="rounded-md border border-border bg-card p-4 shadow-sm">
+            <h3 className="text-sm font-bold">Demo accounts</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              user@demo.com / Password123! · agency@demo.com · admin@demo.com
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Add OPENAI_API_KEY in server/.env for live AI ranking and chat — see
+              docs/OPENAI_SETUP.md.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className="border-t border-border bg-muted/40">

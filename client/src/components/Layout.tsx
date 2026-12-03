@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 
+import { startStoryMode } from "@/components/onboarding/StoryMode";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout } from "@/store/slices/authSlice";
@@ -35,19 +36,27 @@ export function Layout() {
             )}
             {user?.role === "user" && (
               <>
-                <NavLink to="/profile" className={navClass}>
+                <NavLink to="/profile" className={navClass} data-tour="nav-profile">
                   Profile
                 </NavLink>
-                <NavLink to="/match" className={navClass}>
+                <NavLink to="/match" className={navClass} data-tour="nav-match">
                   Match
                 </NavLink>
-                <NavLink to="/shortlist" className={navClass}>
+                <NavLink
+                  to="/shortlist"
+                  className={navClass}
+                  data-tour="nav-shortlist"
+                >
                   Shortlist
                 </NavLink>
-                <NavLink to="/enquiries" className={navClass}>
+                <NavLink
+                  to="/enquiries"
+                  className={navClass}
+                  data-tour="nav-enquiries"
+                >
                   Enquiries
                 </NavLink>
-                <NavLink to="/advisor" className={navClass}>
+                <NavLink to="/advisor" className={navClass} data-tour="nav-advisor">
                   AI advisor
                 </NavLink>
               </>
@@ -81,6 +90,11 @@ export function Layout() {
               </>
             ) : (
               <>
+                {user.role === "user" && (
+                  <Button variant="ghost" size="sm" onClick={startStoryMode}>
+                    Story mode
+                  </Button>
+                )}
                 <span className="hidden text-xs text-muted-foreground sm:inline">
                   {user.name}
                 </span>
