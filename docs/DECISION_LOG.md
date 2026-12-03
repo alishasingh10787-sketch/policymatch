@@ -129,12 +129,21 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 
 ---
 
+## 2026-12-03 — Architecture conventions + Stitch UI prompt
+
+| | |
+|--|--|
+| **Context** | Partner asked for proper folder architecture/naming, plus a Google Stitch prompt for UI. |
+| **Decision** | Added `docs/ARCHITECTURE.md` (routes as `*.routes.ts`, services/lib/middleware layers, client pages by persona). Added `docs/design/GOOGLE_STITCH_PROMPT.md` for Stitch. |
+| **Why** | Consistent structure for Kenpath review; Stitch designs stay on-brand (teal/civic-fintech, not purple AI cliché). |
+| **Tradeoff** | Slight rename from earlier plan’s `routes/auth.ts` → `auth.routes.ts` to avoid collision with `middleware/auth.ts`. |
+
 ## Task completion log
 
 | Task | Status | Commits | Notes |
 |------|--------|---------|-------|
 | 1 Scaffold + Prisma | ✅ complete | `c25fe8a..c386b31` | Review clean. Models include Payment + ChatMessage. |
-| 2 Auth + app shell | ⏳ in progress | — | Previous implementer dispatch aborted; retrying. |
+| 2 Auth + app shell | ⏳ in progress | — | Partial files exist; finishing with ARCHITECTURE naming. |
 | 3–12 | pending | — | — |
 
 ---
