@@ -23,6 +23,7 @@
 - No production charges, KYC, real insurer/gov APIs, or i18n in v1
 - Secrets via `.env`; commit `.env.example` only
 - GitHub target org/user: `alishasingh10787-sketch`
+- Maintain `docs/DECISION_LOG.md` on every task completion and any ruling that changes approach (why, not just what)
 
 ## Review Focus
 
