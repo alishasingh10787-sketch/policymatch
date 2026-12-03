@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-background: #fafafa;
+  --color-foreground: #09090b;
+  --color-card: #ffffff;
+  --color-card-foreground: #09090b;
+  --color-primary: #18181b;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ffe4e6;
+  --color-secondary-foreground: #881337;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #52525b;
+  --color-accent: #be123c;
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e4e4e7;
+  --color-input: #e4e4e7;
+  --color-ring: #be123c;
+  --color-insurance: #ffe4e6;
+  --color-insurance-fg: #9f1239;
+  --color-govt: #fef3c7;
+  --color-govt-fg: #78350f;
+  --color-tertiary: #b45309;
+  --color-success: #15803d;
+  --color-success-bg: #dcfce7;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+.hero-surface {
+  background-color: #18181b;
+  background-image:
+    radial-gradient(at 85% 20%, rgba(190, 18, 60, 0.28) 0px, transparent 52%),
+    radial-gradient(at 15% 85%, rgba(180, 83, 9, 0.2) 0px, transparent 50%);
+}

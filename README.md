@@ -1,6 +1,68 @@
 # PolicyMatch
 
-PolicyMatch matches user needs with insurance policies and government schemes.
+Match **insurance plans** and **government schemes** to a citizen’s requirements.  
+React + shadcn/ui frontend, Node/Express + Prisma/PostgreSQL backend, optional OpenAI ranking/chat, Stripe test-mode enquiry fee.
 
-The project is a TypeScript monorepo with an Express API, PostgreSQL, Prisma,
-and a React client (to be added).
+## Stack
+
+- **Client:** React, Vite, Tailwind v4, shadcn-style UI, React Router  
+- **Server:** Express, Prisma, PostgreSQL, Zod, JWT  
+- **AI:** OpenAI (`gpt-4o-mini`) — match rank, explain, streaming advisor  
+- **Payments:** Stripe Checkout test mode (₹99) with local simulate fallback  
+
+## Design
+
+- Canonical tokens: [`docs/design/DESIGN_SYSTEM.md`](docs/design/DESIGN_SYSTEM.md)  
+- shadcn map: [`docs/design/SHADCN_TOKEN_MAP.md`](docs/design/SHADCN_TOKEN_MAP.md)  
+- Stitch HTML references: [`docs/design/stitch/INDEX.md`](docs/design/stitch/INDEX.md)  
+- Decisions: [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md)  
+
+## Setup
+
+1. Start PostgreSQL and set `server/.env` (see `server/.env.example`). Local default used in development:
+
+```env
+DATABASE_URL=postgresql://postgres:postgres@localhost:5435/policymatch
+JWT_SECRET=local-development-secret
+PORT=4000
+CLIENT_ORIGIN=http://localhost:5173
+OPENAI_API_KEY=
+STRIPE_SECRET_KEY=
+STRIPE_PUBLISHABLE_KEY=
+```
+
+2. Install & migrate:
+
+```bash
+npm install
+cd server && npx prisma migrate dev && npm run db:seed && cd ..
+```
+
+3. Run:
+
+```bash
+npm run dev:server
+# other terminal
+npm run dev:client
+```
+
+- App: http://localhost:5173  
+- API: http://localhost:4000/api/health  
+
+## Demo accounts
+
+| Email | Password | Role |
+|-------|----------|------|
+| user@demo.com | Password123! | Citizen |
+| agency@demo.com | Password123! | Agency |
+| admin@demo.com | Password123! | Admin |
+
+## Architecture notes
+
+- Matching: **DB/filter first**, then AI rank (heuristic fallback without API key).  
+- Chat: SSE tool-using advisor (`search_policies`, `get_policy`, `get_my_profile`).  
+- Payments: Stripe Checkout test mode, or simulated paid when keys unset.  
+
+## Repo
+
+https://github.com/alishasingh10787-sketch/policymatch  

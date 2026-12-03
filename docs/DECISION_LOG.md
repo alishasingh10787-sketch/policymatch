@@ -174,8 +174,14 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | Task | Status | Commits | Notes |
 |------|--------|---------|-------|
 | 1 Scaffold + Prisma | ✅ complete | `c25fe8a..c386b31` | Review clean. Models include Payment + ChatMessage. |
-| 2 Auth + app shell | 🟡 coded, tests blocked | pending commit | `auth.routes.ts` + `app.ts` done. Auth test needs local Postgres (Docker socket unavailable in agent env). |
-| 3–12 | pending | — | — |
+| 2 Auth + app shell | ✅ | auth routes | JWT register/login/me |
+| 3 Match filter | ✅ | filter + heuristic | 4 unit tests passing |
+| 4–5 APIs | ✅ | profile/match/compare/ai/policies/shortlist/enquiries | Wired in `app.ts` |
+| 6 Seed | ✅ | demo users + 8+8 policies | Password123! |
+| 7–9 Client | ✅ | React+shadcn pages | Stitch-inspired Zinc/Crimson theme |
+| 10 Chat | ✅ | SSE tool agent | Fallback without OpenAI key |
+| 11 Stripe | ✅ | checkout + simulate | ₹99 fee |
+| 12 README | ✅ | root README | run scripts |
 
 ---
 

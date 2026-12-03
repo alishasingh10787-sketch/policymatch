@@ -2,10 +2,16 @@
   "name": "policymatch",
   "private": true,
   "workspaces": [
-    "server"
+    "server",
+    "client"
   ],
   "scripts": {
-    "build": "npm run build --workspace server",
-    "typecheck": "npm run typecheck --workspace server"
+    "dev": "npm run dev --workspace @policymatch/server & npm run dev --workspace client",
+    "dev:server": "npm run dev --workspace @policymatch/server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace @policymatch/server && npm run build --workspace client",
+    "typecheck": "npm run typecheck --workspace @policymatch/server && npm run build --workspace client",
+    "test": "npm test --workspace @policymatch/server",
+    "db:seed": "npm run db:seed --workspace @policymatch/server"
   }
 }
