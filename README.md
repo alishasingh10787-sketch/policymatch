@@ -57,9 +57,13 @@ npm run dev:client
 | agency@demo.com | Password123! | Agency |
 | admin@demo.com | Password123! | Admin |
 
-## OpenAI key
+## AI keys (Gemini preferred free tier)
 
-See [`docs/OPENAI_SETUP.md`](docs/OPENAI_SETUP.md). Put `OPENAI_API_KEY` in `server/.env` and restart the API.
+- **Gemini (recommended if OpenAI quota is used up):** [`docs/GEMINI_SETUP.md`](docs/GEMINI_SETUP.md)  
+  Set `GEMINI_API_KEY` in `server/.env` and restart the API.  
+- OpenAI (optional): [`docs/OPENAI_SETUP.md`](docs/OPENAI_SETUP.md)  
+
+Provider order: Gemini → OpenAI → heuristic/offline fallback. Daily cap: `AI_DAILY_LIMIT_PER_USER` (default 15).
 
 ## Architecture notes
 

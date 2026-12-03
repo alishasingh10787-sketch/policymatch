@@ -3,6 +3,7 @@ import OpenAI from "openai";
 
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { activeProvider, claimAiQuota, generateText } from "./llm.js";
 
 const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
   {
@@ -94,15 +95,106 @@ async function runTool(
   return JSON.stringify({ error: "unknown tool" });
 }
 
+async function* geminiChat(
+  userId: string,
+  message: string,
+): AsyncGenerator<{ type: "token" | "done" | "error" | "fallback"; content?: string; message?: string }> {
+  if (!claimAiQuota(userId)) {
+    yield {
+      type: "fallback",
+      message:
+        "Daily AI limit reached for your account. Try again tomorrow, or use Match without AI.",
+    };
+    return;
+  }
+
+  const [profile, policies, history] = await Promise.all([
+    prisma.userProfile.findUnique({ where: { userId } }),
+    prisma.policy.findMany({
+      where: { isActive: true },
+      take: 12,
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        summary: true,
+        tags: true,
+        region: true,
+        premiumMin: true,
+        benefits: true,
+      },
+    }),
+    prisma.chatMessage.findMany({
+      where: { userId, role: { in: ["user", "assistant"] } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
+  ]);
+
+  await prisma.chatMessage.create({
+    data: { userId, role: "user", content: message },
+  });
+
+  try {
+    const text = await generateText({
+      // quota already claimed above
+      userId: undefined,
+      system:
+        "You are PolicyMatch Advisor for Indian insurance and government schemes. Use ONLY the catalog JSON provided. If unsure, say so. Keep answers short and civic-minded.",
+      user: JSON.stringify({
+        question: message,
+        profile,
+        catalog: policies,
+        recentChat: history.reverse().map((m) => ({ role: m.role, content: m.content })),
+      }),
+    });
+
+    const full =
+      text?.trim() ||
+      "I could not generate an answer right now. Try Match results instead.";
+
+    // stream in small chunks for UI feel
+    const parts = full.match(/.{1,24}/gs) ?? [full];
+    for (const part of parts) {
+      yield { type: "token", content: part };
+    }
+
+    await prisma.chatMessage.create({
+      data: { userId, role: "assistant", content: full },
+    });
+    yield { type: "done" };
+  } catch (error) {
+    yield {
+      type: "error",
+      message: error instanceof Error ? error.message : "Chat failed",
+    };
+  }
+}
+
 export async function* streamChatReply(
   userId: string,
   message: string,
 ): AsyncGenerator<{ type: "token" | "done" | "error" | "fallback"; content?: string; message?: string }> {
-  if (!env.openaiApiKey) {
+  const provider = activeProvider();
+  if (!provider) {
     yield {
       type: "fallback",
       message:
-        "AI advisor is offline (no OPENAI_API_KEY). Use Match to filter policies, or add an API key to enable chat.",
+        "AI advisor is offline. Add GEMINI_API_KEY (free) or OPENAI_API_KEY in server/.env — see docs/GEMINI_SETUP.md.",
+    };
+    return;
+  }
+
+  if (provider === "gemini") {
+    yield* geminiChat(userId, message);
+    return;
+  }
+
+  if (!claimAiQuota(userId)) {
+    yield {
+      type: "fallback",
+      message:
+        "Daily AI limit reached for your account. Try again tomorrow, or use Match without AI.",
     };
     return;
   }

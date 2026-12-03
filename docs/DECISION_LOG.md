@@ -169,6 +169,14 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | **Format** | HTML + Tailwind CDN mocks — **reference only**; implement as React + shadcn, not raw HTML paste. |
 | **Not included** | Native Figma file / component library library package — HTML is the source of truth for layout. |
 
+## 2026-12-03 — Gemini free tier provider
+
+| | |
+|--|--|
+| **Context** | OpenAI free/limit exhausted; Cursor AI cannot power the app API. |
+| **Decision** | Add Google Gemini via `@google/generative-ai`; prefer `GEMINI_API_KEY` over OpenAI; per-user daily AI quota (default 15). |
+| **Why** | Free-tier Flash models; keeps AI demos working; limits misuse. |
+
 ## 2026-12-03 — Toasts + Story mode + OpenAI docs
 
 | | |

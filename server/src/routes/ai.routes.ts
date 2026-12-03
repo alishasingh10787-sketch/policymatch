@@ -32,7 +32,7 @@ aiRouter.post("/explain", requireAuth, limiter, async (req, res, next) => {
       where: { userId: req.user!.userId },
     });
 
-    const explanation = await aiExplain(policy, profile);
+    const explanation = await aiExplain(policy, profile, req.user!.userId);
     if (!explanation) {
       res.json({
         aiUsed: false,

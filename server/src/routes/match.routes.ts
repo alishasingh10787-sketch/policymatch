@@ -39,7 +39,7 @@ matchRouter.post(
       });
 
       const candidates = filterPolicies(policies, profile, typeFilter);
-      const ai = await aiRank(candidates, profile);
+      const ai = await aiRank(candidates, profile, req.user!.userId);
       const ranked = ai ?? heuristicRank(candidates, profile);
       const byId = new Map(candidates.map((p) => [p.id, p]));
 
