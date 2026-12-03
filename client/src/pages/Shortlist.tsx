@@ -28,13 +28,17 @@ function inr(n: number | null | undefined) {
 export function Shortlist() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
+    setError(null);
     try {
       const data = await api<{ shortlist: Item[] }>("/api/shortlist");
       setItems(data.shortlist);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load shortlist");
     } finally {
       setLoading(false);
     }
@@ -68,6 +72,15 @@ export function Shortlist() {
           </Button>
         </Tooltip>
       </section>
+
+      {error && (
+        <p className="text-sm text-destructive">
+          {error}{" "}
+          <button type="button" className="font-bold underline" onClick={() => void load()}>
+            Retry
+          </button>
+        </p>
+      )}
 
       {loading ? (
         <PageLoader label="Loading shortlist…" />

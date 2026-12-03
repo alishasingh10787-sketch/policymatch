@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { TypeBadge } from "@/components/TypeBadge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ function inr(n: number | null | undefined) {
 
 export function PolicyDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [policy, setPolicy] = useState<Policy | null>(null);
   const [loading, setLoading] = useState(true);
   const [explaining, setExplaining] = useState(false);
@@ -80,12 +81,16 @@ export function PolicyDetail() {
     if (!id) return;
     setEnquiring(true);
     try {
-      await api("/api/enquiries", {
+      const data = await api<{ enquiry: { id: string } }>("/api/enquiries", {
         method: "POST",
         body: JSON.stringify({ policyId: id, message }),
       });
       setStatus("Enquiry submitted.");
-      notify.success("Enquiry sent", "Track it under My Enquiries");
+      notify.success(
+        "Enquiry sent",
+        "Pay the ₹99 fee so the agency can respond",
+      );
+      navigate(`/enquiries?pay=${data.enquiry.id}`);
     } catch (err) {
       notify.error(
         "Enquiry failed",

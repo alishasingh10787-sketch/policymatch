@@ -116,3 +116,55 @@ paymentsRouter.post("/confirm", async (req, res, next) => {
     next(error);
   }
 });
+
+paymentsRouter.get("/ledger", requireRole("admin"), async (_req, res, next) => {
+  try {
+    const paid = await prisma.payment.findMany({
+      where: { status: "paid" },
+      include: {
+        enquiry: {
+          include: {
+            agency: { select: { id: true, name: true } },
+            policy: { select: { name: true, type: true } },
+          },
+        },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 200,
+    });
+
+    const byAgency = new Map<
+      string,
+      { agencyId: string; agencyName: string; count: number; amountInPaise: number }
+    >();
+    for (const p of paid) {
+      const agencyId = p.enquiry.agency.id;
+      const row = byAgency.get(agencyId) ?? {
+        agencyId,
+        agencyName: p.enquiry.agency.name,
+        count: 0,
+        amountInPaise: 0,
+      };
+      row.count += 1;
+      row.amountInPaise += p.amountInPaise;
+      byAgency.set(agencyId, row);
+    }
+
+    res.json({
+      totalPaid: paid.length,
+      totalAmountInPaise: paid.reduce((sum, p) => sum + p.amountInPaise, 0),
+      byAgency: [...byAgency.values()].sort((a, b) => b.count - a.count),
+      recent: paid.slice(0, 25).map((p) => ({
+        id: p.id,
+        amountInPaise: p.amountInPaise,
+        status: p.status,
+        updatedAt: p.updatedAt,
+        agencyName: p.enquiry.agency.name,
+        policyName: p.enquiry.policy.name,
+        policyType: p.enquiry.policy.type,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+});

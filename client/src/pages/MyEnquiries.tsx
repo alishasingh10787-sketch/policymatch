@@ -40,6 +40,13 @@ export function MyEnquiries() {
   }, []);
 
   useEffect(() => {
+    if (params.get("cancelled") === "1") {
+      setNote("Checkout cancelled — you can retry the ₹99 fee anytime.");
+      notify.error("Payment cancelled", "No charge was made");
+    }
+  }, [params]);
+
+  useEffect(() => {
     const sessionId = params.get("session_id");
     if (params.get("paid") === "1" && sessionId) {
       void api("/api/payments/confirm", {
@@ -58,6 +65,15 @@ export function MyEnquiries() {
         });
     }
   }, [params]);
+
+  useEffect(() => {
+    const payId = params.get("pay");
+    if (!payId || loading || enquiries.length === 0) return;
+    const target = enquiries.find((e) => e.id === payId);
+    if (target && target.paymentStatus !== "paid") {
+      setNote(`Enquiry ready — pay ₹99 to notify ${target.agency.name}.`);
+    }
+  }, [params, enquiries, loading]);
 
   async function pay(enquiryId: string) {
     setPayingId(enquiryId);
@@ -128,11 +144,17 @@ export function MyEnquiries() {
               </tr>
             </thead>
             <tbody>
-              {enquiries.map((e) => (
-                <tr key={e.id} className="border-b border-border">
-                  <td className="px-5 py-3 font-mono text-[13px]">
-                    {e.id.slice(0, 10).toUpperCase()}
-                  </td>
+            {enquiries.map((e) => (
+              <tr
+                key={e.id}
+                id={`enquiry-${e.id}`}
+                className={`border-b border-border ${
+                  params.get("pay") === e.id ? "bg-secondary/40" : ""
+                }`}
+              >
+                <td className="px-5 py-3 font-mono text-[13px]">
+                  {e.id.slice(0, 10).toUpperCase()}
+                </td>
                   <td className="px-5 py-3">
                     <div className="space-y-1">
                       <TypeBadge type={e.policy.type} />

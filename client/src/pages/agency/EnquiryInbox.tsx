@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/loader";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api } from "@/lib/api";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type Enquiry = {
@@ -20,13 +21,17 @@ type Enquiry = {
 export function EnquiryInbox() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "awaiting">("all");
 
   async function load() {
     setLoading(true);
+    setError(null);
     try {
       const data = await api<{ enquiries: Enquiry[] }>("/api/enquiries");
       setEnquiries(data.enquiries);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load inbox");
     } finally {
       setLoading(false);
     }
@@ -37,11 +42,19 @@ export function EnquiryInbox() {
   }, []);
 
   async function updateStatus(id: string, status: Enquiry["status"]) {
-    await api(`/api/enquiries/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
-    await load();
+    try {
+      await api(`/api/enquiries/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      notify.success("Enquiry updated");
+      await load();
+    } catch (err) {
+      notify.error(
+        "Update failed",
+        err instanceof Error ? err.message : undefined,
+      );
+    }
   }
 
   const filtered = useMemo(() => {
@@ -88,6 +101,15 @@ export function EnquiryInbox() {
           ))}
         </div>
       </section>
+
+      {error && (
+        <div className="rounded border border-destructive/30 p-4 text-sm text-destructive">
+          {error}{" "}
+          <button type="button" className="font-bold underline" onClick={() => void load()}>
+            Retry
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <PageLoader label="Loading inbox…" />
@@ -154,10 +176,11 @@ export function EnquiryInbox() {
                     </select>
                   </td>
                   <td className="px-5 py-3.5 text-right">
-                    <Tooltip content="Marks enquiry contacted (proposal send is demo)">
+                    <Tooltip content="Marks enquiry as contacted">
                       <Button
                         size="sm"
                         variant="accent"
+                        disabled={e.paymentStatus !== "paid"}
                         onClick={() => void updateStatus(e.id, "contacted")}
                       >
                         Send Proposal

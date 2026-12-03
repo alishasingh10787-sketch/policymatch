@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
 
 import { GettingStartedCard } from "@/components/GettingStartedCard";
 import { PolicyCard } from "@/components/PolicyCard";
@@ -25,14 +25,32 @@ const INCOME_LABELS: Record<string, string> = {
 
 export function Match() {
   const dispatch = useAppDispatch();
+  const [params, setParams] = useSearchParams();
   const { typeFilter, results, aiUsed, compareIds, status, error } = useAppSelector(
     (s) => s.match,
   );
   const profile = useAppSelector((s) => s.profile.data);
+  const profileStatus = useAppSelector((s) => s.profile.status);
+  const autoRan = useRef(false);
 
   useEffect(() => {
     dispatch(fetchProfileRequest());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (autoRan.current) return;
+    if (profileStatus === "loading") return;
+    const shouldRun = params.get("run") === "1" || Boolean(profile);
+    if (!shouldRun) return;
+    if (!profile) return;
+    autoRan.current = true;
+    dispatch(matchRequest());
+    if (params.get("run") === "1") {
+      const next = new URLSearchParams(params);
+      next.delete("run");
+      setParams(next, { replace: true });
+    }
+  }, [profile, profileStatus, params, setParams, dispatch]);
 
   const insuranceCount = results.filter((r) => r.policy.type === "insurance").length;
   const govtCount = results.filter((r) => r.policy.type === "government").length;

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 import { prisma } from "../lib/prisma.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
+import { optionalAuth, requireAuth, requireRole } from "../middleware/auth.js";
 import { HttpError } from "../middleware/error.js";
 
 const upsertSchema = z.object({
@@ -11,7 +11,7 @@ const upsertSchema = z.object({
   summary: z.string().trim().min(1),
   benefits: z.string().trim().min(1),
   eligibilityText: z.string().trim().min(1),
-  tags: z.array(z.string()).default([]),
+  tags: z.array(z.string()).optional(),
   region: z.string().trim().min(1),
   minAge: z.number().int().nullable().optional(),
   maxAge: z.number().int().nullable().optional(),
@@ -28,16 +28,23 @@ const upsertSchema = z.object({
 
 export const policiesRouter = Router();
 
-policiesRouter.get("/", async (req, res, next) => {
+policiesRouter.get("/", optionalAuth, async (req, res, next) => {
   try {
     const type = typeof req.query.type === "string" ? req.query.type : undefined;
     const search = typeof req.query.search === "string" ? req.query.search : undefined;
     const region = typeof req.query.region === "string" ? req.query.region : undefined;
     const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;
+    const wantInactive = req.query.includeInactive === "1";
+    const canSeeInactive =
+      wantInactive &&
+      (req.user?.role === "admin" || req.user?.role === "agency");
 
     const policies = await prisma.policy.findMany({
       where: {
-        isActive: true,
+        ...(canSeeInactive ? {} : { isActive: true }),
+        ...(req.user?.role === "agency" && wantInactive && req.user.agencyId
+          ? { agencyId: req.user.agencyId }
+          : {}),
         ...(type === "insurance" || type === "government" ? { type } : {}),
         ...(region ? { region: { contains: region, mode: "insensitive" } } : {}),
         ...(tag ? { tags: { has: tag } } : {}),
@@ -95,7 +102,7 @@ policiesRouter.post(
           summary: body.summary,
           benefits: body.benefits,
           eligibilityText: body.eligibilityText,
-          tags: body.tags,
+          tags: body.tags ?? [],
           region: body.region,
           minAge: body.minAge ?? null,
           maxAge: body.maxAge ?? null,
@@ -135,15 +142,17 @@ policiesRouter.put(
       }
 
       const body = upsertSchema.partial().parse(req.body);
+      const { agencyId: nextAgencyId, officialUrl, ...rest } = body;
       const policy = await prisma.policy.update({
         where: { id: existing.id },
         data: {
-          ...body,
-          officialUrl: body.officialUrl === "" ? null : body.officialUrl,
-          agencyId:
-            req.user!.role === "admin" && body.agencyId
-              ? body.agencyId
-              : existing.agencyId,
+          ...rest,
+          ...(officialUrl !== undefined
+            ? { officialUrl: officialUrl === "" ? null : officialUrl }
+            : {}),
+          ...(req.user!.role === "admin" && nextAgencyId
+            ? { agencyId: nextAgencyId }
+            : {}),
         },
         include: { agency: true },
       });

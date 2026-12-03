@@ -72,10 +72,14 @@ export function Register() {
         </div>
 
         {roleTab === "agency" ? (
-          <div className="rounded-sm border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
-            Agency partner accounts are provisioned by admin. Sign in with{" "}
-            <span className="font-mono text-foreground">agency@demo.com</span> /
-            Password123!
+          <div className="space-y-3 rounded-sm border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+            <p>
+              Agency partner accounts are provisioned by admin (not self-serve in this
+              demo).
+            </p>
+            <Button asChild className="w-full">
+              <Link to="/login">Sign in as agency@demo.com</Link>
+            </Button>
           </div>
         ) : (
           <form className="space-y-4" onSubmit={onSubmit}>

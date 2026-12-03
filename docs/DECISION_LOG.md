@@ -211,6 +211,14 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 
 ---
 
+## 2026-12-03 — Complete incomplete demo flows
+
+| | |
+|--|--|
+| **Context** | Partner felt many journeys still unfinished. |
+| **Decision** | Close full backlog: profile→auto-match, enquire→pay handoff, agency edit/pause, admin create agency + real ₹99 ledger + publish toggle, compare→AI with policyIds, chat rename/delete, list error/retry, auth stub cleanup. |
+| **Why** | Showcase needs end-to-end persona demos without dead controls. |
+
 ## 2026-12-03 — Chat threads + policy-scoped advisor
 
 | | |

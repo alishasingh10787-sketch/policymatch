@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,8 @@ export function Profile() {
   const [budgetMax, setBudgetMax] = useState("20000");
   const [goals, setGoals] = useState<string[]>(["health", "education"]);
   const [priorities, setPriorities] = useState("cashless, tax benefit");
+  const [pendingNav, setPendingNav] = useState<"match" | null>(null);
+  const [saveGen, setSaveGen] = useState(0);
 
   useEffect(() => {
     dispatch(fetchProfileRequest());
@@ -47,30 +49,50 @@ export function Profile() {
     setPriorities((data.priorities ?? []).join(", "));
   }, [data]);
 
+  useEffect(() => {
+    if (!pendingNav) return;
+    if (status === "saving") return;
+    if (status === "error") {
+      setPendingNav(null);
+      return;
+    }
+    if (status === "idle" && saveGen > 0) {
+      navigate(pendingNav === "match" ? "/match?run=1" : `/${pendingNav}`);
+      setPendingNav(null);
+    }
+  }, [status, pendingNav, navigate, saveGen]);
+
   function toggleGoal(goal: string) {
     setGoals((prev) =>
       prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal],
     );
   }
 
+  function profilePayload() {
+    return {
+      age: age ? Number(age) : null,
+      city,
+      state,
+      incomeBand,
+      preferredTypes,
+      budgetMax: budgetMax ? Number(budgetMax) : null,
+      goals,
+      priorities: priorities
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean),
+    };
+  }
+
+  function saveAndGoMatch() {
+    setSaveGen((n) => n + 1);
+    setPendingNav("match");
+    dispatch(saveProfileRequest(profilePayload()));
+  }
+
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    dispatch(
-      saveProfileRequest({
-        age: age ? Number(age) : null,
-        city,
-        state,
-        incomeBand,
-        preferredTypes,
-        budgetMax: budgetMax ? Number(budgetMax) : null,
-        goals,
-        priorities: priorities
-          .split(",")
-          .map((p) => p.trim())
-          .filter(Boolean),
-      }),
-    );
-    navigate("/match");
+    saveAndGoMatch();
   }
 
   const progress = (step / 4) * 100;
@@ -83,9 +105,19 @@ export function Profile() {
           <span className="text-xs font-bold text-muted-foreground">
             Step {step} of 4
           </span>
-          <Tooltip content="Save later and return from Matches">
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/match">Save & Exit</Link>
+          <Tooltip content="Saves your profile, then opens Matches">
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              disabled={status === "saving"}
+              onClick={saveAndGoMatch}
+            >
+              {status === "saving" && pendingNav ? (
+                <ButtonLoader label="Saving…" />
+              ) : (
+                "Save & Exit"
+              )}
             </Button>
           </Tooltip>
         </div>

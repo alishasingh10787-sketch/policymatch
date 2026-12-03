@@ -61,11 +61,9 @@ export function Login() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="password">Password</Label>
-              <Tooltip content="Demo reset is not wired — use seed passwords">
-                <span className="cursor-help text-xs font-bold text-muted-foreground">
-                  Forgot password?
-                </span>
-              </Tooltip>
+              <span className="text-xs text-muted-foreground">
+                Demo: use seed passwords (no reset)
+              </span>
             </div>
             <div className="relative">
               <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-muted-foreground">

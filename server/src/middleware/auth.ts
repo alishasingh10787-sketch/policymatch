@@ -59,3 +59,29 @@ export function requireRole(...roles: Role[]) {
     next();
   };
 }
+
+/** Attach user when Bearer token present; never reject. */
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
+  if (scheme !== "Bearer" || !token) {
+    next();
+    return;
+  }
+  try {
+    const payload = verifyToken(token);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, role: true, agencyId: true },
+    });
+    if (user) {
+      req.user = { userId: user.id, role: user.role, agencyId: user.agencyId };
+    }
+  } catch {
+    // ignore invalid token for optional auth
+  }
+  next();
+}

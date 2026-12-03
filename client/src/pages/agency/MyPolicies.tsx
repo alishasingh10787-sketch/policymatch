@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api } from "@/lib/api";
+import { notify } from "@/lib/toast";
 import { useAppSelector } from "@/store/hooks";
 
 type Policy = {
@@ -15,25 +16,50 @@ type Policy = {
   name: string;
   type: "insurance" | "government";
   summary: string;
+  benefits: string;
+  eligibilityText: string;
+  tags: string[];
+  region: string;
+  premiumMin?: number | null;
+  coverageAmount?: number | null;
+  documentsRequired?: string | null;
   isActive: boolean;
   agencyId: string;
+};
+
+const emptyForm = {
+  name: "",
+  type: "insurance" as "insurance" | "government",
+  summary: "",
+  benefits: "",
+  eligibilityText: "",
+  tags: "health",
+  region: "All India",
+  premiumMin: "",
+  coverageAmount: "",
+  documentsRequired: "",
 };
 
 export function MyPolicies() {
   const user = useAppSelector((s) => s.auth.user);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [name, setName] = useState("");
-  const [type, setType] = useState<"insurance" | "government">("insurance");
-  const [summary, setSummary] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
 
   async function load() {
     setLoading(true);
+    setError(null);
     try {
-      const data = await api<{ policies: Policy[] }>("/api/policies?search=");
+      const data = await api<{ policies: Policy[] }>(
+        "/api/policies?includeInactive=1",
+      );
       setPolicies(data.policies.filter((p) => p.agencyId === user?.agencyId));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load policies");
     } finally {
       setLoading(false);
     }
@@ -43,28 +69,88 @@ export function MyPolicies() {
     void load();
   }, [user?.agencyId]);
 
-  async function onCreate(e: FormEvent) {
+  function openCreate() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
+  }
+
+  function openEdit(p: Policy) {
+    setEditingId(p.id);
+    setForm({
+      name: p.name,
+      type: p.type,
+      summary: p.summary,
+      benefits: p.benefits,
+      eligibilityText: p.eligibilityText,
+      tags: p.tags.join(", "),
+      region: p.region,
+      premiumMin: p.premiumMin != null ? String(p.premiumMin) : "",
+      coverageAmount: p.coverageAmount != null ? String(p.coverageAmount) : "",
+      documentsRequired: p.documentsRequired ?? "",
+    });
+    setShowForm(true);
+  }
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
+    const payload = {
+      type: form.type,
+      name: form.name,
+      summary: form.summary,
+      benefits: form.benefits || form.summary,
+      eligibilityText: form.eligibilityText || "See listing details",
+      tags: form.tags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+      region: form.region,
+      premiumMin: form.premiumMin ? Number(form.premiumMin) : null,
+      coverageAmount: form.coverageAmount ? Number(form.coverageAmount) : null,
+      documentsRequired: form.documentsRequired || null,
+    };
     try {
-      await api("/api/policies", {
-        method: "POST",
-        body: JSON.stringify({
-          type,
-          name,
-          summary,
-          benefits: summary,
-          eligibilityText: "Demo eligibility",
-          tags: [type === "insurance" ? "health" : "subsidy"],
-          region: "All India",
-        }),
-      });
-      setName("");
-      setSummary("");
+      if (editingId) {
+        await api(`/api/policies/${editingId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        notify.success("Listing updated");
+      } else {
+        await api("/api/policies", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        notify.success("Listing published");
+      }
       setShowForm(false);
+      setEditingId(null);
+      setForm(emptyForm);
       await load();
+    } catch (err) {
+      notify.error(
+        "Save failed",
+        err instanceof Error ? err.message : undefined,
+      );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function toggleActive(p: Policy) {
+    try {
+      await api(`/api/policies/${p.id}`, {
+        method: "PUT",
+        body: JSON.stringify({ isActive: !p.isActive }),
+      });
+      notify.success(p.isActive ? "Listing paused" : "Listing live");
+      await load();
+    } catch (err) {
+      notify.error(
+        "Update failed",
+        err instanceof Error ? err.message : undefined,
+      );
     }
   }
 
@@ -82,7 +168,7 @@ export function MyPolicies() {
             in citizen matches.
           </p>
         </div>
-        <Button variant="accent" onClick={() => setShowForm((v) => !v)}>
+        <Button variant="accent" onClick={openCreate}>
           + Add Policy Listing
         </Button>
       </section>
@@ -112,18 +198,30 @@ export function MyPolicies() {
       {showForm && (
         <form
           className="grid gap-3 rounded border border-border bg-card p-4 shadow-sm md:grid-cols-2"
-          onSubmit={onCreate}
+          onSubmit={onSubmit}
         >
+          <h2 className="md:col-span-2 text-lg font-bold">
+            {editingId ? "Edit listing" : "New listing"}
+          </h2>
           <div className="space-y-1.5">
             <Label>Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} required />
+            <Input
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              required
+            />
           </div>
           <div className="space-y-1.5">
             <Label>Type</Label>
             <select
               className="flex h-9 w-full rounded-sm border border-input bg-card px-3 text-sm"
-              value={type}
-              onChange={(e) => setType(e.target.value as typeof type)}
+              value={form.type}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  type: e.target.value as "insurance" | "government",
+                }))
+              }
             >
               <option value="insurance">Insurance</option>
               <option value="government">Government</option>
@@ -132,17 +230,100 @@ export function MyPolicies() {
           <div className="space-y-1.5 md:col-span-2">
             <Label>Summary</Label>
             <Input
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
+              value={form.summary}
+              onChange={(e) => setForm((f) => ({ ...f, summary: e.target.value }))}
               required
             />
           </div>
-          <div className="md:col-span-2">
+          <div className="space-y-1.5 md:col-span-2">
+            <Label>Benefits</Label>
+            <Input
+              value={form.benefits}
+              onChange={(e) => setForm((f) => ({ ...f, benefits: e.target.value }))}
+              placeholder="Key benefits / cover highlights"
+            />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <Label>Eligibility</Label>
+            <Input
+              value={form.eligibilityText}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, eligibilityText: e.target.value }))
+              }
+              placeholder="Who can apply"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Region</Label>
+            <Input
+              value={form.region}
+              onChange={(e) => setForm((f) => ({ ...f, region: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Tags (comma)</Label>
+            <Input
+              value={form.tags}
+              onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Premium min (₹)</Label>
+            <Input
+              value={form.premiumMin}
+              onChange={(e) => setForm((f) => ({ ...f, premiumMin: e.target.value }))}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Coverage amount (₹)</Label>
+            <Input
+              value={form.coverageAmount}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, coverageAmount: e.target.value }))
+              }
+            />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <Label>Documents required</Label>
+            <Input
+              value={form.documentsRequired}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, documentsRequired: e.target.value }))
+              }
+            />
+          </div>
+          <div className="flex gap-2 md:col-span-2">
             <Button type="submit" variant="accent" disabled={saving}>
-              {saving ? <ButtonLoader label="Publishing…" /> : "Publish Listing"}
+              {saving ? (
+                <ButtonLoader label="Saving…" />
+              ) : editingId ? (
+                "Save changes"
+              ) : (
+                "Publish Listing"
+              )}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setShowForm(false);
+                setEditingId(null);
+              }}
+            >
+              Cancel
             </Button>
           </div>
         </form>
+      )}
+
+      {error && (
+        <div className="rounded border border-destructive/30 bg-card p-4 text-sm text-destructive">
+          {error}{" "}
+          <button type="button" className="font-bold underline" onClick={() => void load()}>
+            Retry
+          </button>
+        </div>
       )}
 
       {loading ? (
@@ -157,7 +338,7 @@ export function MyPolicies() {
                 </th>
                 <th className="px-5 py-3 text-xs font-bold text-muted-foreground">Type</th>
                 <th className="px-5 py-3 text-xs font-bold text-muted-foreground">
-                  Listing ID
+                  Region
                 </th>
                 <th className="px-5 py-3 text-xs font-bold text-muted-foreground">
                   Status
@@ -174,20 +355,29 @@ export function MyPolicies() {
                   <td className="px-5 py-3.5">
                     <TypeBadge type={p.type} />
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-[13px] text-muted-foreground">
-                    {p.id.slice(0, 12).toUpperCase()}
-                  </td>
+                  <td className="px-5 py-3.5 text-muted-foreground">{p.region}</td>
                   <td className="px-5 py-3.5">
                     <Badge variant={p.isActive ? "success" : "warning"}>
-                      {p.isActive ? "Live" : "Audit Due"}
+                      {p.isActive ? "Live" : "Paused"}
                     </Badge>
                   </td>
                   <td className="px-5 py-3.5 text-right">
-                    <Tooltip content="Edit form is a demo stub — listing fields come from create">
-                      <Button size="sm" variant="outline">
+                    <div className="flex justify-end gap-2">
+                      <Button size="sm" variant="outline" onClick={() => openEdit(p)}>
                         Edit
                       </Button>
-                    </Tooltip>
+                      <Tooltip
+                        content={
+                          p.isActive
+                            ? "Hide from citizen matches"
+                            : "Show again in citizen matches"
+                        }
+                      >
+                        <Button size="sm" variant="ghost" onClick={() => void toggleActive(p)}>
+                          {p.isActive ? "Pause" : "Go live"}
+                        </Button>
+                      </Tooltip>
+                    </div>
                   </td>
                 </tr>
               ))}

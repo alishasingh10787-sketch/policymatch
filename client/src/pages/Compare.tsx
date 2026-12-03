@@ -29,6 +29,7 @@ export function Compare() {
   const [params] = useSearchParams();
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const ids = (params.get("ids") ?? "").split(",").filter(Boolean).slice(0, 3);
@@ -37,11 +38,15 @@ export function Compare() {
       return;
     }
     setLoading(true);
+    setError(null);
     void api<{ policies: Policy[] }>("/api/compare", {
       method: "POST",
       body: JSON.stringify({ policyIds: ids }),
     })
       .then((data) => setPolicies(data.policies))
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Compare failed"),
+      )
       .finally(() => setLoading(false));
   }, [params]);
 
@@ -67,10 +72,24 @@ export function Compare() {
             </Button>
           </Tooltip>
           <Button variant="accent" asChild>
-            <Link to="/advisor">Ask AI to Compare</Link>
+            <Link
+              to={
+                policies.length
+                  ? `/advisor?policyIds=${policies.map((p) => p.id).join(",")}`
+                  : "/advisor"
+              }
+            >
+              Ask AI to Compare
+            </Link>
           </Button>
         </div>
       </section>
+
+      {error && (
+        <p className="text-sm text-destructive">
+          {error} — reopen compare from Match or Shortlist.
+        </p>
+      )}
 
       {policies.length < 2 ? (
         <p className="text-sm text-muted-foreground">

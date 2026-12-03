@@ -59,11 +59,39 @@ chatRouter.post("/threads", async (req, res, next) => {
       .object({
         title: z.string().trim().min(1).max(120).optional(),
         policyId: z.string().min(1).optional(),
+        policyIds: z.array(z.string().min(1)).max(3).optional(),
         reusePolicyThread: z.boolean().optional().default(true),
       })
       .parse(req.body);
 
     const userId = req.user!.userId;
+
+    if (body.policyIds && body.policyIds.length >= 2) {
+      const policies = await prisma.policy.findMany({
+        where: { id: { in: body.policyIds }, isActive: true },
+        include: { agency: { select: { name: true, type: true } } },
+      });
+      if (policies.length < 2) {
+        throw new HttpError(400, "Need at least two valid policies to compare");
+      }
+      const title =
+        body.title?.trim() ||
+        `Compare: ${policies.map((p) => p.name).join(" · ")}`.slice(0, 120);
+      const thread = await prisma.chatThread.create({
+        data: {
+          userId,
+          title,
+          policyId: policies[0]!.id,
+          contextJson: JSON.stringify({ compare: policies }),
+        },
+        include: {
+          policy: { select: { id: true, name: true, type: true } },
+        },
+      });
+      res.status(201).json({ thread });
+      return;
+    }
+
     const thread = body.policyId
       ? await findOrCreatePolicyThread(userId, body.policyId, {
           reuse: body.reusePolicyThread,

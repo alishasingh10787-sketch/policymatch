@@ -18,6 +18,7 @@ import { PageLoader, Spinner } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, getToken } from "@/lib/api";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type Msg = { id?: string; role: string; content: string };
@@ -48,6 +49,7 @@ export function ChatAdvisor() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const policyIdParam = params.get("policyId");
+  const policyIdsParam = params.get("policyIds");
   const threadIdParam = params.get("threadId");
 
   const [threads, setThreads] = useState<ThreadSummary[]>([]);
@@ -144,6 +146,21 @@ export function ChatAdvisor() {
         const list = await loadThreads();
         if (cancelled) return;
 
+        if (policyIdsParam) {
+          const policyIds = policyIdsParam.split(",").filter(Boolean).slice(0, 3);
+          const created = await api<{ thread: ThreadSummary }>("/api/chat/threads", {
+            method: "POST",
+            body: JSON.stringify({ policyIds }),
+          });
+          if (cancelled) return;
+          await loadThreads();
+          await openThread(created.thread.id);
+          setInput(
+            "Compare these policies for my household: waiting periods, premium, and fit. Which should I shortlist?",
+          );
+          return;
+        }
+
         if (policyIdParam) {
           const created = await api<{ thread: ThreadSummary }>("/api/chat/threads", {
             method: "POST",
@@ -174,7 +191,7 @@ export function ChatAdvisor() {
     return () => {
       cancelled = true;
     };
-  }, [policyIdParam, threadIdParam, loadThreads, openThread]);
+  }, [policyIdParam, policyIdsParam, threadIdParam, loadThreads, openThread]);
 
   async function startNewChat(opts?: { policyId?: string; reuse?: boolean }) {
     const created = await api<{ thread: ThreadSummary }>("/api/chat/threads", {
@@ -187,6 +204,46 @@ export function ChatAdvisor() {
     });
     await loadThreads();
     await openThread(created.thread.id);
+  }
+
+  async function renameActiveThread() {
+    if (!activeThreadId) return;
+    const current = threads.find((t) => t.id === activeThreadId);
+    const next = window.prompt("Rename chat", current?.title ?? "");
+    if (!next?.trim()) return;
+    try {
+      await api(`/api/chat/threads/${activeThreadId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ title: next.trim() }),
+      });
+      await loadThreads();
+      notify.success("Chat renamed");
+    } catch (err) {
+      notify.error(
+        "Rename failed",
+        err instanceof Error ? err.message : undefined,
+      );
+    }
+  }
+
+  async function deleteActiveThread() {
+    if (!activeThreadId) return;
+    if (!window.confirm("Delete this chat history?")) return;
+    try {
+      await api(`/api/chat/threads/${activeThreadId}`, { method: "DELETE" });
+      setActiveThreadId(null);
+      setMessages([]);
+      setPinned(null);
+      const list = await loadThreads();
+      if (list[0]) await openThread(list[0].id);
+      else navigate("/advisor", { replace: true });
+      notify.success("Chat deleted");
+    } catch (err) {
+      notify.error(
+        "Delete failed",
+        err instanceof Error ? err.message : undefined,
+      );
+    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -211,9 +268,13 @@ export function ChatAdvisor() {
       body: JSON.stringify({ threadId: activeThreadId, message: userMsg }),
     });
 
-    if (!res.body) {
+    if (!res.ok || !res.body) {
       setBusy(false);
       setWaitingReply(false);
+      notify.error(
+        "Chat failed",
+        res.ok ? "Empty response from advisor" : `HTTP ${res.status}`,
+      );
       return;
     }
 
@@ -291,11 +352,27 @@ export function ChatAdvisor() {
         <div className="flex flex-col gap-3 rounded border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-lg font-bold">Chat histories</h1>
-            <Tooltip content="Start a blank conversation (title updates from first question)">
-              <Button size="sm" variant="outline" onClick={() => void startNewChat()}>
-                New chat
-              </Button>
-            </Tooltip>
+            <div className="flex gap-1">
+              {activeThreadId && (
+                <>
+                  <Tooltip content="Rename this chat">
+                    <Button size="sm" variant="ghost" onClick={() => void renameActiveThread()}>
+                      Rename
+                    </Button>
+                  </Tooltip>
+                  <Tooltip content="Delete this chat history">
+                    <Button size="sm" variant="ghost" onClick={() => void deleteActiveThread()}>
+                      Delete
+                    </Button>
+                  </Tooltip>
+                </>
+              )}
+              <Tooltip content="Start a blank conversation (title updates from first question)">
+                <Button size="sm" variant="outline" onClick={() => void startNewChat()}>
+                  New chat
+                </Button>
+              </Tooltip>
+            </div>
           </div>
           <div className="flex max-h-64 flex-col gap-1 overflow-y-auto">
             {threads.length === 0 && (
