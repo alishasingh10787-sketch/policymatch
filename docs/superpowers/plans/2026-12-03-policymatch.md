@@ -302,7 +302,7 @@ git commit -m "chore: add demo seed for agencies and policies"
 
 - [ ] **Step 1: Scaffold Vite React-TS + Tailwind + React Router + shadcn/ui**
 
-- [ ] **Step 2: Wire design tokens (CSS variables) — placeholder teal theme until partner palette arrives**
+- [ ] **Step 2: Wire design tokens from `docs/design/SHADCN_TOKEN_MAP.md` (Zinc/Crimson/Saffron; Plus Jakarta + DM Sans + JetBrains Mono)**
 
 - [ ] **Step 3: Implement AuthContext + Login/Register/Landing + Layout nav by role (shadcn Button/Input/Card)**
 

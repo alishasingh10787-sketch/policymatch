@@ -237,7 +237,7 @@ Payments:
 11. Agency: Enquiries inbox  
 12. Admin: Agencies + policies (simple tables)  
 
-Look: clean, credible fintech/gov utility — not purple-gradient AI aesthetic. Clear type badges (`Insurance` / `Government`).
+Look: follow `docs/design/DESIGN_SYSTEM.md` — Zinc-900 ink, Crimson-Rose CTAs, Saffron-Amber gov accents, high-density shadcn surfaces. Clear type badges (`Insurance` / `Government`). No blue/purple-gradient AI aesthetic.
 
 ## Tech choices (builder defaults)
 

@@ -144,7 +144,8 @@ client/
 
 - Pages own screens; composites in `components/`; never edit generated `components/ui/` by hand except via `npx shadcn@latest add …`.
 - Prefer shadcn: `Button`, `Input`, `Label`, `Select`, `Card`, `Badge`, `Table`, `Tabs`, `Dialog`, `Sheet`, `Textarea`, `Separator`, `ScrollArea`, `Sonner` (toast).
-- Map partner palette → CSS variables in `index.css` / Tailwind theme (shadcn token style: `--background`, `--primary`, etc.).
+- **Design system:** [`docs/design/DESIGN_SYSTEM.md`](design/DESIGN_SYSTEM.md) + token map [`docs/design/SHADCN_TOKEN_MAP.md`](design/SHADCN_TOKEN_MAP.md).
+- Theme: Zinc-900 primary, Crimson-Rose accent CTAs, Saffron-Amber gov/tertiary; Plus Jakarta Sans + DM Sans + JetBrains Mono. **No Inter, no blue brand utilities.**
 - Role-specific UI lives under `pages/agency/` and `pages/admin/`.
 - No Stripe/OpenAI secrets in the client (publishable key only if needed later).
 
@@ -186,7 +187,7 @@ client/
 | `*.routes.ts` suffix | Clear vs services; searchable; avoids `routes/auth.ts` colliding mentally with `middleware/auth.ts` |
 | Services separate from routes | Keeps AI/Stripe/match testable without HTTP |
 | Pages by persona folders | Agency/admin UI won’t clutter user flows |
-| **shadcn/ui + Tailwind** | Accessible primitives, easy token theming from Stitch/palette; not a heavy all-in design system |
+| **shadcn/ui + Tailwind** | Accessible primitives; themed via PolicyMatch design system (Zinc + Crimson-Rose + Saffron) |
 | Decision log + this doc | Kenpath interview: explain *why* structure exists |
 
 ---

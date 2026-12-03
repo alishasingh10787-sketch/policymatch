@@ -145,8 +145,19 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | **Context** | Partner chose component library before sending palette/schema. |
 | **Decision** | Use **shadcn/ui** (Tailwind + Radix) for the React client. |
 | **Why** | Fast, accessible primitives; easy to map a custom color palette via CSS variables; stays lightweight vs MUI/Ant. |
-| **How** | `components/ui/` for shadcn only; domain composites (`PolicyCard`, etc.) compose those primitives. Palette from partner will override `--primary` / `--background` tokens. |
-| **Tradeoff** | Slight setup vs plain Tailwind; worth it for forms/tables/dialogs. |
+| **How** | `components/ui/` for shadcn only; domain composites (`PolicyCard`, etc.) compose those primitives. |
+
+## 2026-12-03 — Design system received (canonical)
+
+| | |
+|--|--|
+| **Context** | Partner delivered “PolicyMatch Shadcn Civic-Fintech” palette + type + spacing + voice. |
+| **Decision** | Adopt as **canonical** UI system. Files: `docs/design/DESIGN_SYSTEM.md`, `docs/design/SHADCN_TOKEN_MAP.md`. |
+| **Palette** | Primary Zinc-900 `#18181B`; CTA Crimson-Rose `#BE123C`; Tertiary/Gov Saffron-Amber `#B45309`; Insurance badge rose surface; Gov badge saffron surface. Background `#FAFAFA`. |
+| **Type** | Plus Jakarta Sans (display/headlines) + DM Sans (UI/body) + JetBrains Mono (codes). |
+| **Supersedes** | Earlier Stitch prompt teal/olive direction — update Stitch prompts to match this system. |
+| **Bans** | No blue, dull green, purple AI gradients, neon, emoji, Inter, hero card collage. |
+| **Density** | High-density: 1px borders, `shadow-sm`, radii 6/8/12, gutters 16–24, motion 120ms. |
 
 ## Task completion log
 

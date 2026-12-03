@@ -13,10 +13,10 @@ Brand & visual direction:
 - Product name “PolicyMatch” must be a strong hero-level brand signal on the landing page (not just a small nav wordmark).
 - Look: modern public-service + fintech utility. Trustworthy, calm, precise.
 - NOT: purple-to-indigo AI gradients, neon glow, glassmorphism overload, dark-mode-first, terracotta/cream “AI default” aesthetic, emoji-heavy UI, rounded-full pill spam, multi-layer fancy shadows.
-- Color system: deep teal/ink primary (#0F3D3E or similar), warm off-white background with subtle paper/grid texture or soft gradient atmosphere (not flat pure white), accent in muted gold or coral for CTAs only, clear Insurance (blue-teal) vs Government (forest/olive) type badges.
-- Typography: distinctive but readable — a strong humanist sans or soft geometric for UI; avoid Inter/Roboto/Arial defaults. Clear hierarchy: brand > page title > body.
-- Layout: spacious, one job per section. Cards only where they contain a real interaction (policy result, enquiry row). No card grid in the hero.
-- Desktop-first but responsive; 1280px content width.
+- Color system (canonical): Primary Zinc-900 #18181B; CTA Crimson-Rose #BE123C; Tertiary/Gov Saffron-Amber #B45309; canvas #FAFAFA; cards #FFFFFF with 1px #E4E4E7 borders + shadow-sm. Insurance badge #FFE4E6/#9F1239; Government badge #FEF3C7/#78350F. ZERO blue, ZERO dull green, ZERO purple gradients.
+- Typography: Plus Jakarta Sans for headings; DM Sans for UI/body; JetBrains Mono for codes. Never Inter.
+- Layout: high-density compact spacing (16–24px gutters), max-w-7xl 1280px. Cards only for interactive results. No card grid in the hero.
+- Desktop-first but responsive; radii 6/8/12px.
 
 Product features to reflect in the UI system:
 1. Dual catalog badges: Insurance | Government
@@ -175,7 +175,7 @@ PolicyMatch partner consoles (same design system):
 ```
 Design high-fidelity desktop UI for PolicyMatch, an Indian-context web app that matches users to insurance plans and government schemes.
 
-Visual system: deep teal/ink primary, warm off-white atmospheric background (subtle texture, not flat), muted gold/coral CTA accent, Insurance vs Government color badges, distinctive non-Inter typography, trustworthy civic-fintech look. No purple AI gradients, no neon glow, no emoji, no hero card collage.
+Visual system: Zinc-900 #18181B primary ink, Crimson-Rose #BE123C conversion CTAs, Saffron-Amber #B45309 gov/tertiary, #FAFAFA canvas, white cards with 1px hairline borders, Plus Jakarta Sans + DM Sans (no Inter). Insurance rose badges, Government saffron badges. High-density shadcn look. No blue, no dull green, no purple AI gradients, no neon glow, no emoji, no hero card collage.
 
 Screens: Landing (brand-first full-bleed hero with one headline + one sentence + two CTAs only in first viewport), Login, Register, Requirements Profile wizard, Match results with fit score + why-it-fits, Policy detail with Explain CTA, Compare table (2–3), Shortlist, My Enquiries with Pay ₹99 fee state, AI Policy Advisor chat (streaming, grounded chips), Agency My Policies, Agency Enquiry Inbox, Admin tables.
 
