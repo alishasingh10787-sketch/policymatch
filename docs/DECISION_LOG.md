@@ -1,0 +1,154 @@
+# PolicyMatch — Decision Log
+
+Living record of **what we chose, why, and what changed**.  
+Update this file at every plan/spec change, task completion, and non-obvious ruling.
+
+**How to read an entry**
+- **Context** — what forced the decision  
+- **Decision** — what we did  
+- **Why** — reasoning  
+- **Tradeoff / cost if wrong** — what we gave up  
+
+---
+
+## 2026-12-03 — Project inception
+
+### Product choice: PolicyMatch (insurance + government)
+
+| | |
+|--|--|
+| **Context** | Kenpath Junior Full Stack application needs a showcase fullstack + AI project. Candidate already built HireFlow-style work at InterviewHelp. CivicAssist felt too thin. |
+| **Decision** | Build **PolicyMatch**: match user requirements to **insurance plans** and **government schemes**, each tied to an agency. |
+| **Why** | Different from prior HR work; Kenpath-relevant (public good + SaaS); clear React + Node + DB + AI story. |
+| **Tradeoff** | Broader domain than SchemeMatch alone; must stay scoped with **seeded/mock** catalog (no real insurer APIs). |
+
+### Rejected alternatives
+
+| Idea | Why not |
+|------|---------|
+| CivicAssist | Too thin / weak product feel |
+| HireFlow Lite | Duplicates InterviewHelp experience |
+| DocPilot alone | Strong AI, weaker marketplace/public-good narrative |
+| SchemeMatch only | Good but less distinctive than insurance + gov combined |
+
+### Complexity bar
+
+| | |
+|--|--|
+| **Context** | Kenpath take-home is ~10–15h; portfolio can be slightly richer. |
+| **Decision** | Target **junior-plus**, ~20–30h, not enterprise marketplace. |
+| **Why** | JD values fundamentals + learning attitude; overbuilding hurts demo clarity. |
+
+---
+
+## 2026-12-03 — Architecture & stack
+
+| Decision | Why |
+|----------|-----|
+| Monorepo `client/` + `server/` | Simple for portfolio; one GitHub repo |
+| React + Vite + Tailwind + React Router | Matches Kenpath JD frontend expectations |
+| Node + Express + TypeScript | Matches JD backend; TS is a “good to have” |
+| PostgreSQL + Prisma | SQL design signal (JD good-to-have); typed schema |
+| JWT Bearer in `Authorization` header | Simple for SPA demo |
+| OpenAI (`gpt-4o-mini` class) | Cheap structured JSON + tools |
+| Deploy later: Vercel + Railway/Render | Common junior path |
+
+### Match design: filter first, AI second
+
+| | |
+|--|--|
+| **Context** | Kenpath cares about cost, latency, trust/security. |
+| **Decision** | Deterministic DB filters → then AI ranks/explains. Heuristic fallback if no API key. |
+| **Why** | Auditable matching; AI doesn’t invent eligibility; demo works offline-ish without keys. |
+| **Tradeoff** | Less “magic” than pure LLM matching — intentional. |
+
+### Compare = fields only (no AI blurb)
+
+| | |
+|--|--|
+| **Decision** | Side-by-side policy fields; no extra AI call on compare. |
+| **Why** | Save cost/latency; Match + Explain + Chat already cover AI surface. |
+
+### Auth roles
+
+| Decision | Why |
+|----------|-----|
+| Roles: `user`, `agency`, `admin` | Enough for RBAC demo without multi-tenant SaaS |
+| Public register = `user` only | Agencies/admins come from seed — avoids open partner signup abuse in demo |
+
+### Income bands
+
+Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric ranges for filtering. Keeps profile UX simple.
+
+---
+
+## 2026-12-03 — Scope expansions (partner request)
+
+### AI Policy Advisor (streaming chat agent)
+
+| | |
+|--|--|
+| **Context** | Partner asked to include real-time chat / autonomous AI agents (was previously a non-goal). |
+| **Decision** | Add **one tool-using chat agent** over SSE: tools = `search_policies`, `get_policy`, `get_my_profile`. Max 4 tool rounds per message. |
+| **Why** | Shows agentic AI without multi-agent complexity; grounded in DB data. |
+| **Tradeoff / not included** | No multi-agent swarms, voice, or background autonomous jobs. |
+
+### Stripe mock payments
+
+| | |
+|--|--|
+| **Context** | Partner asked for mock payments via Stripe. |
+| **Decision** | Stripe **Checkout test mode**; fixed **₹99 (9900 paise)** application fee on enquiry; confirm-on-return (no webhook required v1); **simulate-paid** if keys unset. |
+| **Why** | Real Stripe integration skill without production charges; demo still works without keys. |
+| **Tradeoff** | Not full billing/subscriptions/commissions. |
+
+### Spec/plan files
+
+- Design: `docs/superpowers/specs/2026-12-03-policymatch-design.md`  
+- Plan: `docs/superpowers/plans/2026-12-03-policymatch.md` (12 tasks)  
+- Execution: **subagent-driven** per partner (`approve + subagent`)
+
+---
+
+## 2026-12-03 — GitHub & workspace
+
+| | |
+|--|--|
+| **Context** | Partner wants repos under [alishasingh10787-sketch](https://github.com/alishasingh10787-sketch). |
+| **Decision** | Target repo name: `policymatch` (or `PolicyMatch`) under that account; build on branch `feature/policymatch`. |
+| **Blocker** | Local `gh` is logged in as `SidRawat73` with an **invalid token**. Cannot create/push until partner runs `gh auth login` as `alishasingh10787-sketch`. |
+| **Workspace ruling** | Work **in place** in this folder (dedicated empty project); no extra git worktree. |
+
+### Local Postgres
+
+| | |
+|--|--|
+| **Context** | Host port 5432 was occupied during Task 1. |
+| **Decision** | Use Postgres on **port 5435** for local `DATABASE_URL`. |
+| **Why** | Unblocks migrate without fighting another container. Document in README. |
+
+---
+
+## Task completion log
+
+| Task | Status | Commits | Notes |
+|------|--------|---------|-------|
+| 1 Scaffold + Prisma | ✅ complete | `c25fe8a..c386b31` | Review clean. Models include Payment + ChatMessage. |
+| 2 Auth + app shell | ⏳ in progress | — | Previous implementer dispatch aborted; retrying. |
+| 3–12 | pending | — | — |
+
+---
+
+## Template for future entries
+
+```markdown
+### YYYY-MM-DD — <short title>
+
+| | |
+|--|--|
+| **Context** | |
+| **Decision** | |
+| **Why** | |
+| **Tradeoff / cost if wrong** | |
+| **Files touched** | |
+```
