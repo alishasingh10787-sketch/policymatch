@@ -42,28 +42,28 @@
   - `GET /api/agencies/me` → `{ agency: { id, name, type, description, contactEmail, createdAt } }`
   - `PUT /api/agencies/me` body partial of `{ name, type, description, contactEmail }` → `{ agency }`
 
-- [ ] **Step 1: Add `register-agency` route**
+- [x] **Step 1: Add `register-agency` route**
 
 Zod: person `name`/`email`/`password` same as citizen register; `agency.name` min 1; `type` enum; `description` min 1; `contactEmail` email. Use `$transaction`: create Agency then User(`role: "agency", agencyId`). On `P2002` → 409. Response shape matches login/register.
 
-- [ ] **Step 2: Add `GET/PUT /api/agencies/me` before `/:id`**
+- [x] **Step 2: Add `GET/PUT /api/agencies/me` before `/:id`**
 
 `requireAuth` + `requireRole("agency")`. Resolve with `where: { id: req.user.agencyId }`, `select` only listed fields (no `policies` include). Missing `agencyId` → 400. PUT uses `createSchema.partial()` (or equivalent) and rejects empty object.
 
-- [ ] **Step 3: Scope agency policy list in SQL**
+- [x] **Step 3: Scope agency policy list in SQL**
 
 In `GET /api/policies`, if `req.user?.role === "agency" && req.user.agencyId`, always add `agencyId: req.user.agencyId` to `where` (active or includeInactive). Remove reliance on client-side `filter`.
 
-- [ ] **Step 4: Decision log**
+- [x] **Step 4: Decision log**
 
 Entry: public agency register allowed; `/agencies/me` for org edit; policy list scoped server-side.
 
-- [ ] **Step 5: Typecheck server**
+- [x] **Step 5: Typecheck server**
 
 Run: `cd server && npm run typecheck`  
 Expected: exit 0
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add server/src/routes/auth.routes.ts server/src/routes/agencies.routes.ts server/src/routes/policies.routes.ts docs/DECISION_LOG.md
@@ -85,24 +85,24 @@ git commit -m "feat: add agency self-serve register and org profile APIs"
 - Consumes: Task 1 endpoints
 - Produces: Agency tab submits org+person; post-auth navigate `/agency/policies`; My Policies loads org via `/api/agencies/me` in parallel with policies (no client agencyId filter)
 
-- [ ] **Step 1: Redux + saga**
+- [x] **Step 1: Redux + saga**
 
 `registerAgencyRequest` payload: `{ name, email, password, agency: { name, type, description, contactEmail } }`. Saga posts `/api/auth/register-agency`, `setToken`, `authSuccess`, toast “Agency account created”.
 
-- [ ] **Step 2: Register Agency tab form**
+- [x] **Step 2: Register Agency tab form**
 
 Replace stub with fields from spec; on success navigate `/agency/policies` (citizen still `/profile`). Contact email defaults to work email when empty on submit.
 
-- [ ] **Step 3: Org profile on My Policies**
+- [x] **Step 3: Org profile on My Policies**
 
 On load: `Promise.all([api("/api/agencies/me"), api("/api/policies?includeInactive=1")])` — use returned policies as-is (already scoped). Inline edit form for org fields; save via `PUT /api/agencies/me`.
 
-- [ ] **Step 4: Typecheck client**
+- [x] **Step 4: Typecheck client**
 
 Run: `cd client && npx tsc -b --pretty false`  
 Expected: exit 0
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add client/src/store/slices/authSlice.ts client/src/store/sagas/authSaga.ts client/src/pages/Register.tsx client/src/pages/agency/MyPolicies.tsx
