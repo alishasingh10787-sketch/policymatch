@@ -1,0 +1,11 @@
+{
+  "name": "policymatch",
+  "private": true,
+  "workspaces": [
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace server",
+    "typecheck": "npm run typecheck --workspace server"
+  }
+}
