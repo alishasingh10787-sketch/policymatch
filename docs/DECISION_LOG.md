@@ -116,7 +116,7 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 |--|--|
 | **Context** | Partner wants repos under [alishasingh10787-sketch](https://github.com/alishasingh10787-sketch). |
 | **Decision** | Target repo name: `policymatch` (or `PolicyMatch`) under that account; build on branch `feature/policymatch`. |
-| **Blocker** | `gh` account `alishasingh10787-sketch` is present but **token is invalid** (also SidRawat73 invalid). Partner must re-auth before create/push. |
+| **Repo** | Created public https://github.com/alishasingh10787-sketch/policymatch — branches `main` + `feature/policymatch` pushed; default branch `main`. |
 | **Workspace ruling** | Work **in place** in this folder (dedicated empty project); no extra git worktree. |
 
 ### Local Postgres
