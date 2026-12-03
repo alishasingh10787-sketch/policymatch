@@ -145,6 +145,7 @@ client/
 - Pages own screens; composites in `components/`; never edit generated `components/ui/` by hand except via `npx shadcn@latest add …`.
 - Prefer shadcn: `Button`, `Input`, `Label`, `Select`, `Card`, `Badge`, `Table`, `Tabs`, `Dialog`, `Sheet`, `Textarea`, `Separator`, `ScrollArea`, `Sonner` (toast).
 - **Design system:** [`docs/design/DESIGN_SYSTEM.md`](design/DESIGN_SYSTEM.md) + token map [`docs/design/SHADCN_TOKEN_MAP.md`](design/SHADCN_TOKEN_MAP.md).
+- **Screen mocks (Stitch):** [`docs/design/stitch/INDEX.md`](design/stitch/INDEX.md) — HTML references for every route.
 - Theme: Zinc-900 primary, Crimson-Rose accent CTAs, Saffron-Amber gov/tertiary; Plus Jakarta Sans + DM Sans + JetBrains Mono. **No Inter, no blue brand utilities.**
 - Role-specific UI lives under `pages/agency/` and `pages/admin/`.
 - No Stripe/OpenAI secrets in the client (publishable key only if needed later).

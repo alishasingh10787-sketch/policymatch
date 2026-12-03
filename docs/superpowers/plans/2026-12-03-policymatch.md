@@ -25,6 +25,7 @@
 - GitHub target org/user: `alishasingh10787-sketch`
 - Maintain `docs/DECISION_LOG.md` on every task completion and any ruling that changes approach (why, not just what)
 - Client UI: **shadcn/ui** primitives in `client/src/components/ui/`; theme via CSS variables from partner palette
+- Visual reference: `docs/design/stitch/*/code.html` (see `docs/design/stitch/INDEX.md`) — match layout/copy; implement in React, do not paste CDN HTML
 
 ## Review Focus
 

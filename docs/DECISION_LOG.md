@@ -159,6 +159,16 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | **Bans** | No blue, dull green, purple AI gradients, neon, emoji, Inter, hero card collage. |
 | **Density** | High-density: 1px borders, `shadow-sm`, radii 6/8/12, gutters 16–24, motion 120ms. |
 
+## 2026-12-03 — Stitch HTML screens imported
+
+| | |
+|--|--|
+| **Context** | Stitch web login failed in Cursor; partner downloaded export locally. |
+| **Decision** | Copy export into `docs/design/stitch/` (13 screens + design system). Index at `docs/design/stitch/INDEX.md`. |
+| **Screens** | Landing, Login, Register, Profile wizard, Match, Detail, Compare, Shortlist, Enquiries, AI Advisor, Agency policies/inbox, Admin. |
+| **Format** | HTML + Tailwind CDN mocks — **reference only**; implement as React + shadcn, not raw HTML paste. |
+| **Not included** | Native Figma file / component library library package — HTML is the source of truth for layout. |
+
 ## Task completion log
 
 | Task | Status | Commits | Notes |
