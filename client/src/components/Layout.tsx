@@ -1,7 +1,8 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/context/AuthContext";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { logout } from "@/store/slices/authSlice";
 import { cn } from "@/lib/utils";
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -12,7 +13,8 @@ function navClass({ isActive }: { isActive: boolean }) {
 }
 
 export function Layout() {
-  const { user, logout } = useAuth();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((s) => s.auth.user);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -27,11 +29,9 @@ export function Layout() {
 
           <nav className="hidden items-center gap-5 md:flex">
             {!user && (
-              <>
-                <a href="/#how-it-works" className="text-xs font-bold text-muted-foreground">
-                  How it works
-                </a>
-              </>
+              <a href="/#how-it-works" className="text-xs font-bold text-muted-foreground">
+                How it works
+              </a>
             )}
             {user?.role === "user" && (
               <>
@@ -84,7 +84,7 @@ export function Layout() {
                 <span className="hidden text-xs text-muted-foreground sm:inline">
                   {user.name}
                 </span>
-                <Button variant="outline" size="sm" onClick={logout}>
+                <Button variant="outline" size="sm" onClick={() => dispatch(logout())}>
                   Sign out
                 </Button>
               </>

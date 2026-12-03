@@ -1,14 +1,15 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAppSelector } from "@/store/hooks";
 
 export function ProtectedRoute({
   roles,
 }: {
   roles?: Array<"user" | "agency" | "admin">;
 }) {
-  const { user, loading } = useAuth();
-  if (loading) {
+  const { user, bootstrapped, status } = useAppSelector((s) => s.auth);
+
+  if (!bootstrapped || status === "loading") {
     return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
   }
   if (!user) return <Navigate to="/login" replace />;

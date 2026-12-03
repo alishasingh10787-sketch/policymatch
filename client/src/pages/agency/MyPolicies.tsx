@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
-import { useAuth } from "@/context/AuthContext";
+import { useAppSelector } from "@/store/hooks";
 
 type Policy = {
   id: string;
@@ -17,7 +17,7 @@ type Policy = {
 };
 
 export function MyPolicies() {
-  const { user } = useAuth();
+  const user = useAppSelector((s) => s.auth.user);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [name, setName] = useState("");
   const [type, setType] = useState<"insurance" | "government">("insurance");

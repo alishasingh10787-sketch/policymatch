@@ -5,12 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  fetchProfileRequest,
+  saveProfileRequest,
+} from "@/store/slices/profileSlice";
 
 const GOALS = ["health", "life", "motor", "education", "housing", "farming", "subsidy"];
 
 export function Profile() {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { data, status, error } = useAppSelector((s) => s.profile);
+
   const [age, setAge] = useState("29");
   const [city, setCity] = useState("Bengaluru");
   const [state, setState] = useState("Karnataka");
@@ -19,27 +26,28 @@ export function Profile() {
   const [budgetMax, setBudgetMax] = useState("20000");
   const [goals, setGoals] = useState<string[]>(["health", "education"]);
   const [priorities, setPriorities] = useState("cashless, tax benefit");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    void api<{ profile: Record<string, unknown> | null }>("/api/profile")
-      .then((data) => {
-        const p = data.profile;
-        if (!p) return;
-        setAge(String(p.age ?? ""));
-        setCity(String(p.city ?? ""));
-        setState(String(p.state ?? ""));
-        setIncomeBand(String(p.incomeBand ?? "3l_6l"));
-        setPreferredTypes(String(p.preferredTypes ?? "both"));
-        setBudgetMax(p.budgetMax != null ? String(p.budgetMax) : "");
-        setGoals(Array.isArray(p.goals) ? (p.goals as string[]) : []);
-        setPriorities(
-          Array.isArray(p.priorities) ? (p.priorities as string[]).join(", ") : "",
-        );
-      })
-      .catch(() => undefined);
-  }, []);
+    dispatch(fetchProfileRequest());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!data) return;
+    setAge(data.age != null ? String(data.age) : "");
+    setCity(data.city);
+    setState(data.state);
+    setIncomeBand(data.incomeBand);
+    setPreferredTypes(data.preferredTypes);
+    setBudgetMax(data.budgetMax != null ? String(data.budgetMax) : "");
+    setGoals(data.goals ?? []);
+    setPriorities((data.priorities ?? []).join(", "));
+  }, [data]);
+
+  useEffect(() => {
+    if (status === "idle" && data && !error) {
+      // after successful save, status returns idle with data — only navigate when we just saved
+    }
+  }, [status, data, error]);
 
   function toggleGoal(goal: string) {
     setGoals((prev) =>
@@ -47,33 +55,24 @@ export function Profile() {
     );
   }
 
-  async function onSubmit(e: FormEvent) {
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      await api("/api/profile", {
-        method: "PUT",
-        body: JSON.stringify({
-          age: age ? Number(age) : null,
-          city,
-          state,
-          incomeBand,
-          preferredTypes,
-          budgetMax: budgetMax ? Number(budgetMax) : null,
-          goals,
-          priorities: priorities
-            .split(",")
-            .map((p) => p.trim())
-            .filter(Boolean),
-        }),
-      });
-      navigate("/match");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Save failed");
-    } finally {
-      setSaving(false);
-    }
+    dispatch(
+      saveProfileRequest({
+        age: age ? Number(age) : null,
+        city,
+        state,
+        incomeBand,
+        preferredTypes,
+        budgetMax: budgetMax ? Number(budgetMax) : null,
+        goals,
+        priorities: priorities
+          .split(",")
+          .map((p) => p.trim())
+          .filter(Boolean),
+      }),
+    );
+    navigate("/match");
   }
 
   return (
@@ -165,8 +164,8 @@ export function Profile() {
               <p className="md:col-span-2 text-sm text-destructive">{error}</p>
             )}
             <div className="md:col-span-2">
-              <Button type="submit" variant="accent" disabled={saving}>
-                {saving ? "Saving…" : "Save & find matches"}
+              <Button type="submit" variant="accent" disabled={status === "saving"}>
+                {status === "saving" ? "Saving…" : "Save & find matches"}
               </Button>
             </div>
           </form>

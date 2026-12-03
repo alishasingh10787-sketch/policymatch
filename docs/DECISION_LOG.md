@@ -169,6 +169,16 @@ Encoded as `below_3l` \| `3l_6l` \| `6l_12l` \| `above_12l` with fixed numeric r
 | **Format** | HTML + Tailwind CDN mocks — **reference only**; implement as React + shadcn, not raw HTML paste. |
 | **Not included** | Native Figma file / component library library package — HTML is the source of truth for layout. |
 
+## 2026-12-03 — Login 502 + Redux Saga
+
+| | |
+|--|--|
+| **Context** | FE login returned 502; partner required Redux + Saga. |
+| **502 cause** | Server `PORT=3000` but Vite proxy targeted `4000`. |
+| **Fix** | Proxy → `http://localhost:3000`; env default port aligned to 3000. |
+| **State** | Replaced AuthContext with **Redux Toolkit + redux-saga** for auth, profile, match. |
+| **Why Saga** | Partner preference / interview familiarity with side-effect orchestration. |
+
 ## Task completion log
 
 | Task | Status | Commits | Notes |

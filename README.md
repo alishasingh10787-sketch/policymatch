@@ -5,7 +5,7 @@ React + shadcn/ui frontend, Node/Express + Prisma/PostgreSQL backend, optional O
 
 ## Stack
 
-- **Client:** React, Vite, Tailwind v4, shadcn-style UI, React Router  
+- **Client:** React, Vite, Tailwind v4, shadcn-style UI, React Router, **Redux Toolkit + Redux Saga**  
 - **Server:** Express, Prisma, PostgreSQL, Zod, JWT  
 - **AI:** OpenAI (`gpt-4o-mini`) — match rank, explain, streaming advisor  
 - **Payments:** Stripe Checkout test mode (₹99) with local simulate fallback  
@@ -24,7 +24,7 @@ React + shadcn/ui frontend, Node/Express + Prisma/PostgreSQL backend, optional O
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5435/policymatch
 JWT_SECRET=local-development-secret
-PORT=4000
+PORT=3000
 CLIENT_ORIGIN=http://localhost:5173
 OPENAI_API_KEY=
 STRIPE_SECRET_KEY=
@@ -47,7 +47,7 @@ npm run dev:client
 ```
 
 - App: http://localhost:5173  
-- API: http://localhost:4000/api/health  
+- API: http://localhost:3000/api/health  
 
 ## Demo accounts
 

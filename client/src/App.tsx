@@ -1,8 +1,8 @@
+import { useEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { Layout } from "@/components/Layout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { AuthProvider } from "@/context/AuthContext";
 import { AdminPanel } from "@/pages/admin/AdminPanel";
 import { EnquiryInbox } from "@/pages/agency/EnquiryInbox";
 import { MyPolicies } from "@/pages/agency/MyPolicies";
@@ -16,11 +16,21 @@ import { PolicyDetail } from "@/pages/PolicyDetail";
 import { Profile } from "@/pages/Profile";
 import { Register } from "@/pages/Register";
 import { Shortlist } from "@/pages/Shortlist";
+import { useAppDispatch } from "@/store/hooks";
+import { bootstrapRequest } from "@/store/slices/authSlice";
+
+function BootstrapAuth({ children }: { children: ReactNode }) {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    dispatch(bootstrapRequest());
+  }, [dispatch]);
+  return children;
+}
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <BootstrapAuth>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Landing />} />
@@ -49,7 +59,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+      </BootstrapAuth>
+    </BrowserRouter>
   );
 }

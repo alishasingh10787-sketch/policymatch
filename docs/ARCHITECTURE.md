@@ -22,8 +22,9 @@ policymatch/
 | `client` | UI only — talks to API via `src/lib/api.ts` |
 | `docs` | Specs, plans, decisions — not imported by runtime code |
 
-**UI stack (client):** React + Vite + TypeScript + **Tailwind CSS** + **shadcn/ui** (Radix primitives).  
-App-specific composites stay in `components/`; shadcn primitives live in `components/ui/`.
+**UI stack (client):** React + Vite + TypeScript + **Tailwind CSS** + **shadcn/ui** + **Redux Toolkit + Redux Saga**.  
+App-specific composites stay in `components/`; shadcn primitives live in `components/ui/`.  
+Async flows (auth, profile, match) live in `src/store/sagas/`; slices in `src/store/slices/`.
 
 **Do not** put business logic in React components or Prisma seed beyond demo data.
 

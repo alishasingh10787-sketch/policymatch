@@ -1,33 +1,28 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/context/AuthContext";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { registerRequest } from "@/store/slices/authSlice";
 
 export function Register() {
-  const { register } = useAuth();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { status, error, user } = useAppSelector((s) => s.auth);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function onSubmit(e: FormEvent) {
+  useEffect(() => {
+    if (status === "authenticated" && user) navigate("/profile");
+  }, [status, user, navigate]);
+
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      await register(name, email, password);
-      navigate("/profile");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
-    } finally {
-      setLoading(false);
-    }
+    dispatch(registerRequest({ name, email, password }));
   }
 
   return (
@@ -72,8 +67,13 @@ export function Register() {
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" variant="accent" className="w-full" disabled={loading}>
-              {loading ? "Creating…" : "Create account"}
+            <Button
+              type="submit"
+              variant="accent"
+              className="w-full"
+              disabled={status === "loading"}
+            >
+              {status === "loading" ? "Creating…" : "Create account"}
             </Button>
           </form>
           <p className="mt-4 text-sm text-muted-foreground">

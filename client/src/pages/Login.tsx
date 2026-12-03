@@ -1,38 +1,34 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/context/AuthContext";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { loginRequest } from "@/store/slices/authSlice";
 
 export function Login() {
-  const { login } = useAuth();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { status, error, user } = useAppSelector((s) => s.auth);
   const [email, setEmail] = useState("user@demo.com");
   const [password, setPassword] = useState("Password123!");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function onSubmit(e: FormEvent) {
+  useEffect(() => {
+    if (status !== "authenticated" || !user) return;
+    navigate(
+      user.role === "agency"
+        ? "/agency/policies"
+        : user.role === "admin"
+          ? "/admin"
+          : "/match",
+    );
+  }, [status, user, navigate]);
+
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      const user = await login(email, password);
-      navigate(
-        user.role === "agency"
-          ? "/agency/policies"
-          : user.role === "admin"
-            ? "/admin"
-            : "/match",
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
-    } finally {
-      setLoading(false);
-    }
+    dispatch(loginRequest({ email, password }));
   }
 
   return (
@@ -67,8 +63,8 @@ export function Login() {
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in…" : "Sign in"}
+            <Button type="submit" className="w-full" disabled={status === "loading"}>
+              {status === "loading" ? "Signing in…" : "Sign in"}
             </Button>
           </form>
           <p className="mt-4 text-sm text-muted-foreground">

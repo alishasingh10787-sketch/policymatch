@@ -1,63 +1,20 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { PolicyCard } from "@/components/PolicyCard";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
-
-type MatchResult = {
-  fitScore: number;
-  whyFit: string;
-  caveats?: string;
-  policy: {
-    id: string;
-    name: string;
-    type: "insurance" | "government";
-    summary: string;
-    premiumMin?: number | null;
-    agency: { name: string };
-  };
-};
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  matchRequest,
+  setTypeFilter,
+  shortlistRequest,
+  toggleCompareId,
+} from "@/store/slices/matchSlice";
 
 export function Match() {
-  const [type, setType] = useState<"both" | "insurance" | "government">("both");
-  const [results, setResults] = useState<MatchResult[]>([]);
-  const [aiUsed, setAiUsed] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-
-  async function runMatch() {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await api<{ results: MatchResult[]; aiUsed: boolean }>("/api/match", {
-        method: "POST",
-        body: JSON.stringify({ type }),
-      });
-      setResults(data.results);
-      setAiUsed(data.aiUsed);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Match failed");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function shortlist(policyId: string) {
-    await api("/api/shortlist", {
-      method: "POST",
-      body: JSON.stringify({ policyId }),
-    });
-  }
-
-  function toggleCompare(id: string) {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      if (prev.length >= 3) return prev;
-      return [...prev, id];
-    });
-  }
+  const dispatch = useAppDispatch();
+  const { typeFilter, results, aiUsed, compareIds, status, error } = useAppSelector(
+    (s) => s.match,
+  );
 
   return (
     <main className="mx-auto max-w-7xl flex-1 px-6 py-8">
@@ -71,15 +28,23 @@ export function Match() {
         <div className="flex flex-wrap items-center gap-2">
           <select
             className="h-9 rounded-sm border border-input bg-card px-3 text-sm"
-            value={type}
-            onChange={(e) => setType(e.target.value as typeof type)}
+            value={typeFilter}
+            onChange={(e) =>
+              dispatch(
+                setTypeFilter(e.target.value as "both" | "insurance" | "government"),
+              )
+            }
           >
             <option value="both">All types</option>
             <option value="insurance">Insurance</option>
             <option value="government">Government</option>
           </select>
-          <Button variant="accent" onClick={() => void runMatch()} disabled={loading}>
-            {loading ? "Matching…" : "Check my matches"}
+          <Button
+            variant="accent"
+            onClick={() => dispatch(matchRequest())}
+            disabled={status === "loading"}
+          >
+            {status === "loading" ? "Matching…" : "Check my matches"}
           </Button>
           {compareIds.length >= 2 && (
             <Button asChild>
@@ -101,13 +66,13 @@ export function Match() {
             fitScore={item.fitScore}
             whyFit={item.whyFit}
             selected={compareIds.includes(item.policy.id)}
-            onToggleCompare={() => toggleCompare(item.policy.id)}
-            onShortlist={() => void shortlist(item.policy.id)}
+            onToggleCompare={() => dispatch(toggleCompareId(item.policy.id))}
+            onShortlist={() => dispatch(shortlistRequest(item.policy.id))}
           />
         ))}
       </div>
 
-      {!loading && results.length === 0 && !error && (
+      {status !== "loading" && results.length === 0 && !error && (
         <p className="mt-8 text-sm text-muted-foreground">
           Run a match to see ranked insurance plans and government schemes.
         </p>
