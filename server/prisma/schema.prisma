@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  agency
+  admin
+}
+
+enum AgencyType {
+  insurer
+  facilitator
+  department
+}
+
+enum PolicyType {
+  insurance
+  government
+}
+
+enum EnquiryStatus {
+  new
+  contacted
+  closed
+}
+
+enum IncomeBand {
+  below_3l
+  three_to_six_l  @map("3l_6l")
+  six_to_twelve_l @map("6l_12l")
+  above_12l
+}
+
+enum PreferredTypes {
+  insurance
+  government
+  both
+}
+
+enum PaymentStatus {
+  unpaid
+  pending
+  paid
+  waived
+  failed
+}
+
+enum ChatRole {
+  user
+  assistant
+  tool
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(user)
+  agencyId     String?
+  createdAt    DateTime      @default(now())
+  agency       Agency?       @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  profile      UserProfile?
+  shortlists   Shortlist[]
+  enquiries    Enquiry[]
+  payments     Payment[]
+  chatThreads  ChatThread[]
+  chatMessages ChatMessage[]
+
+  @@index([agencyId])
+}
+
+model Agency {
+  id           String     @id @default(cuid())
+  name         String
+  type         AgencyType
+  description  String
+  contactEmail String
+  createdAt    DateTime   @default(now())
+  users        User[]
+  policies     Policy[]
+  enquiries    Enquiry[]
+}
+
+model Policy {
+  id                String      @id @default(cuid())
+  agencyId          String
+  type              PolicyType
+  name              String
+  summary           String
+  benefits          String
+  eligibilityText   String
+  tags              String[]
+  region            String
+  minAge            Int?
+  maxAge            Int?
+  minIncome         Int?
+  maxIncome         Int?
+  premiumMin        Int?
+  premiumMax        Int?
+  coverageAmount    Int?
+  documentsRequired String?
+  officialUrl       String?
+  isActive          Boolean     @default(true)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  agency            Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  shortlists        Shortlist[]
+  enquiries         Enquiry[]
+  chatThreads       ChatThread[]
+
+  @@index([agencyId])
+  @@index([type, isActive])
+}
+
+model UserProfile {
+  userId         String         @id
+  age            Int?
+  city           String
+  state          String
+  incomeBand     IncomeBand
+  goals          String[]
+  preferredTypes PreferredTypes @default(both)
+  budgetMax      Int?
+  priorities     String[]
+  updatedAt      DateTime       @updatedAt
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Shortlist {
+  id        String   @id @default(cuid())
+  userId    String
+  policyId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policy    Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, policyId])
+  @@index([policyId])
+}
+
+model Enquiry {
+  id              String        @id @default(cuid())
+  userId          String
+  policyId        String
+  agencyId        String
+  message         String
+  status          EnquiryStatus @default(new)
+  paymentStatus   PaymentStatus @default(unpaid)
+  stripeSessionId String?       @unique
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policy          Policy        @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  agency          Agency        @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  payment         Payment?
+
+  @@index([userId])
+  @@index([policyId])
+  @@index([agencyId, status])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  userId          String
+  enquiryId       String        @unique
+  amountInPaise   Int
+  currency        String        @default("inr")
+  stripeSessionId String?       @unique
+  status          PaymentStatus @default(pending)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enquiry         Enquiry       @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ChatThread {
+  id          String        @id @default(cuid())
+  userId      String
+  title       String
+  policyId    String?
+  contextJson String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policy      Policy?       @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  messages    ChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@index([userId, policyId])
+}
+
+model ChatMessage {
+  id        String     @id @default(cuid())
+  userId    String
+  threadId  String
+  role      ChatRole
+  content   String
+  toolName  String?
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([threadId, createdAt])
+}

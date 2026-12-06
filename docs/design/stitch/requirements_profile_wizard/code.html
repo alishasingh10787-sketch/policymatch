@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Requirements Profile Wizard — PolicyMatch</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'insurance-surface': '#FFE4E6',
+        'on-insurance-surface': '#9F1239',
+        'govt-surface': '#FEF3C7',
+        'on-govt-surface': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#18181B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#27272A',
+        'light-on-primary-container': '#F4F4F5',
+        'light-secondary': '#BE123C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFE4E6',
+        'light-on-secondary-container': '#881337',
+        'light-tertiary': '#B45309',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#09090B',
+        'light-surface': '#FAFAFA',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#E4E4E7',
+        'light-surface-container-high': '#D4D4D8',
+        'light-surface-container-highest': '#A1A1AA',
+        'light-on-surface': '#09090B',
+        'light-surface-variant': '#FFE4E6',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-inverse-surface': '#09090B',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#FB7185',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#09090B',
+        'dark-primary-container': '#27272A',
+        'dark-on-primary-container': '#FAFAFA',
+        'dark-secondary': '#FB7185',
+        'dark-on-secondary': '#4C0519',
+        'dark-secondary-container': '#881337',
+        'dark-on-secondary-container': '#FFE4E6',
+        'dark-tertiary': '#FBBF24',
+        'dark-on-tertiary': '#451A03',
+        'dark-tertiary-container': '#78350F',
+        'dark-on-tertiary-container': '#FEF3C7',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#7F1D1D',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#09090B',
+        'dark-surface-dim': '#000000',
+        'dark-surface-bright': '#18181B',
+        'dark-surface-container-lowest': '#18181B',
+        'dark-surface-container-low': '#27272A',
+        'dark-surface-container': '#3F3F46',
+        'dark-surface-container-high': '#52525B',
+        'dark-surface-container-highest': '#71717A',
+        'dark-on-surface': '#FAFAFA',
+        'dark-surface-variant': '#27272A',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+        'dark-inverse-surface': '#FAFAFA',
+        'dark-inverse-on-surface': '#09090B',
+        'dark-inverse-primary': '#BE123C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '36px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@500&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <header class="w-full border-b border-light-outline-variant bg-light-surface-container-lowest sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
+        <a href="../landing/Landing.html" class="inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          Save &amp; Exit
+        </a>
+        <div class="flex items-center gap-2 text-light-on-surface">
+          <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">policy</span>
+          <span class="font-headline text-headline-md" data-design-text-token="headline-md">PolicyMatch</span>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">Step 2 of 4</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl mx-auto w-full px-6 py-8 flex flex-col gap-5">
+      <div data-component-id="loading-linear" data-component-type="loading" data-component-variant="linear" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">1. Location · <strong class="text-light-secondary">2. Household &amp; Income</strong> · 3. Health &amp; Needs · 4. Priorities</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums">50%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+          <div class="h-full bg-light-secondary rounded-full" style="width: 50%;"></div>
+        </div>
+      </div>
+
+      <section class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm flex flex-col gap-5">
+        <div class="flex flex-col gap-1 border-b border-light-outline-variant pb-4">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Household composition &amp; annual income</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Government schemes use state residency and annual income thresholds; private insurers price by eldest member age and family size.
+          </p>
+        </div>
+
+        <form action="../match-results/MatchResults.html" class="flex flex-col gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">State of residence</span>
+              <select class="h-9 w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-body text-body-md text-light-on-surface shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value="MH" selected>Maharashtra (Pune · PIN 411004)</option>
+                <option value="KA">Karnataka</option>
+                <option value="DL">Delhi NCR</option>
+                <option value="TN">Tamil Nadu</option>
+              </select>
+            </label>
+
+            <label data-component-id="select-income" data-component-type="select" data-component-variant="native" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Annual household income</span>
+              <select class="h-9 w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-body text-body-md text-light-on-surface shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option value="u2.5">Below ₹2,50,000</option>
+                <option value="2.5-5">₹2,50,000 – ₹5,00,000</option>
+                <option value="5-12" selected>₹5,00,000 – ₹12,00,000</option>
+                <option value="12+">Above ₹12,00,000</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Adults to cover</span>
+              <input type="number" value="2" min="1" max="6" class="h-9 w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-body text-body-md text-light-on-surface tabular-nums shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <label data-component-id="input-field-children" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Dependent children</span>
+              <input type="number" value="1" min="0" max="6" class="h-9 w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-body text-body-md text-light-on-surface tabular-nums shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <label data-component-id="input-field-age" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Eldest member age</span>
+              <input type="number" value="36" min="18" max="99" class="h-9 w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-body text-body-md text-light-on-surface tabular-nums shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Coverage goals (select all that apply)</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check</span>
+                Family Health Floater
+              </button>
+              <button type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check</span>
+                Govt Health &amp; Welfare
+              </button>
+              <button type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md" data-design-text-token="label-md">
+                Term Life Protection
+              </button>
+              <button type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md" data-design-text-token="label-md">
+                Senior Citizen Parent Cover
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-light-outline-variant">
+            <button type="button" class="h-9 px-4 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low" data-design-text-token="label-md">
+              Previous Step
+            </button>
+            <button type="submit" class="h-9 px-5 rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-md shadow-sm hover:opacity-90" data-design-text-token="label-md">
+              Save &amp; View Matches
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+  </div>
+
+
+</body></html>
