@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { PageLoader, Spinner } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
-import { api, getToken } from "@/lib/api";
+import { api, apiUrl, getToken } from "@/lib/api";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -259,7 +259,7 @@ export function ChatAdvisor() {
     setStreaming("");
     requestAnimationFrame(() => scrollToBottom(true));
 
-    const res = await fetch("/api/chat", {
+    const res = await fetch(apiUrl("/api/chat"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
