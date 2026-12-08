@@ -72,6 +72,56 @@ Provider order: Gemini → OpenAI → heuristic/offline fallback. Daily cap: `AI
 - Payments: Stripe Checkout test mode only (`STRIPE_SECRET_KEY` required).  
 - New users: **Story mode** tour + Getting Started checklist; toasts via Sonner.  
 
+## Live
+
+| | URL |
+|--|--|
+| **Frontend** | https://policymatch-ten.vercel.app/ |
+| **Backend API** | https://policymatch-7p9x.onrender.com |
+| **Health check** | https://policymatch-7p9x.onrender.com/api/health |
+
+## Deploy
+
+### Server (Render)
+
+1. Create a **PostgreSQL** database on Render; copy its **Internal Database URL** for the web service.
+2. Create a **Web Service** from this GitHub repo with:
+   - **Root Directory:** `server` *(or repo root with workspace build scripts)*
+   - **Build Command:** `npm install --include=dev && npx prisma generate && npm run build`
+   - **Start Command:** `npm run start:prod`
+3. Set env vars:
+
+```env
+DATABASE_URL=<Render Postgres Internal URL>
+JWT_SECRET=<long-random-secret>
+CLIENT_ORIGIN=https://policymatch-ten.vercel.app
+NODE_ENV=production
+```
+
+Optional: `GEMINI_API_KEY`, `OPENAI_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`.
+
+4. After deploy, open https://policymatch-7p9x.onrender.com/api/health — expect `{ "ok": true }`.
+5. Seed demo data once (from your machine, using the Render **External** DB URL):
+
+```bash
+cd server
+npx prisma generate
+npm run db:seed
+```
+
+### Client (Vercel)
+
+Live app: https://policymatch-ten.vercel.app/
+
+Set this env var on the Vercel project (**Production** and **Preview**), then redeploy:
+
+```env
+VITE_API_URL=https://policymatch-7p9x.onrender.com
+```
+
+Local Vite still proxies `/api` when `VITE_API_URL` is unset (`client/.env` for local overrides).
+
 ## Repo
 
 https://github.com/alishasingh10787-sketch/policymatch  
+
